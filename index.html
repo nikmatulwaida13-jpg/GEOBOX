@@ -10,7 +10,7 @@ h1,h2,h3{margin:0;color:var(--acd)}h1{font-size:2.2rem;color:var(--ac)}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:var(--ac);color:#fff}
 button:hover{background:var(--acd)}button.s{background:var(--ps);color:var(--acd)}button.s:hover{background:#C5DCFB}
 input[type=text],input[type=password]{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--soft);color:var(--tx);font:inherit}
-input:focus{outline:2px solid var(--ac)}label{font-size:.8rem;font-weight:700;color:var(--ts);display:block;margin-top:8px}
+input:focus{outline:2px solid var(--ac)}select{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--soft);color:var(--tx);font:inherit}table td,table th{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left}label{font-size:.8rem;font-weight:700;color:var(--ts);display:block;margin-top:8px}
 #login{max-width:400px;margin:6vh auto;text-align:center}#login .card{text-align:left;padding:26px}
 .msg{min-height:1.3em;font-size:.85rem;font-weight:700;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
@@ -21,8 +21,17 @@ input:focus{outline:2px solid var(--ac)}label{font-size:.8rem;font-weight:700;co
 input[type=range]{flex:1;min-width:120px;accent-color:var(--ac)}
 .stat{flex:1;background:var(--ps);border-radius:12px;padding:8px;text-align:center}.stat small{display:block;color:var(--ts);font-weight:700}.stat b{color:var(--acd);font-size:1.05rem}
 #res{max-height:430px;overflow:auto;margin-top:8px;padding-right:6px}.it h4{margin:12px 0 2px;color:var(--acd)}.it i{display:block;margin-left:10px}.it div{margin-left:20px}.it .r{color:var(--ok);font-weight:700;margin:2px 0 0 10px}.it small{color:var(--ts);font-weight:700}
+.mw{position:relative}.dd{display:none;position:absolute;left:0;top:115%;z-index:20;background:#fff;border:1px solid var(--bd);border-radius:12px;min-width:250px;box-shadow:0 8px 24px rgba(30,60,120,.18);padding:6px}.dd.o{display:block}.dd a{display:block;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}.dd a:hover{background:var(--ps)}
 </style></head><body><div class="wrap" id="app"></div>
-<script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,setDoc,getDoc,getDocs,collection,updateDoc,increment,arrayUnion}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// ====== ISI DENGAN KONFIGURASI FIREBASE ANDA (Project settings > Your apps > Web app) ======
+const firebaseConfig={apiKey:"AIzaSyD6MCzNJ24uFUgTymbIHaNU3CJUhUwCBB0",authDomain:"geobox-1dda7.firebaseapp.com"",projectId:"geobox-1dda7",appId:"1:929935417235:web:8200c4b1486c5f82825266"};
+const fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),db=getFirestore(fbApp);
+const em=u=>u.toLowerCase()+'@geobox.app',errT=x=>({'auth/invalid-credential':'Username atau password salah.','auth/user-not-found':'Username atau password salah.','auth/wrong-password':'Username atau password salah.','auth/email-already-in-use':'Username sudah dipakai. Pilih username lain.','auth/weak-password':'Password minimal 6 karakter.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Tidak ada koneksi internet.'}[x.code]||'Terjadi kesalahan: '+(x.code||x.message));
+let busy=false,want=null,pm='';
 const $=s=>document.querySelector(s),PI=Math.PI,AC='#2F80ED';
 const fmt=(x,n=3)=>{if(x!==0&&(Math.abs(x)>=1e10||Math.abs(x)<1e-4))return x.toExponential(4).replace('.',',');let s=x.toFixed(n).replace(/\.?0+$/,'');return(s===''||s==='-0'?'0':s).replace('.',',')};
 const f=fmt;
@@ -126,35 +135,64 @@ for(const{fc,sr,k}of polys){x.beginPath();sr.forEach((p,i)=>i?x.lineTo(p[0],p[1]
 if(fc.edge){x.strokeStyle='#2A5DA8';x.lineWidth=1.5}else x.lineWidth=1;x.stroke();
 if(st.labels&&fc.label){x.fillStyle='#1F3350';x.fillText(fc.label,sr.reduce((a,p)=>a+p[0],0)/sr.length,sr.reduce((a,p)=>a+p[1],0)/sr.length+4)}}}
 /* ===== Akun (localStorage; kata sandi di-hash) ===== */
-const hash=s=>{let h=5381,g=52711;for(const c of 'geobox'+s){h=(h*33)^c.charCodeAt(0);g=(g*31+c.charCodeAt(0))|0}return(h>>>0).toString(36)+(g>>>0).toString(36)};
-const users=()=>{try{return JSON.parse(localStorage.getItem('geobox_users'))||{}}catch(e){return{}}};
 let cur=null,S=null,anim=0,tgt=0;
 const app=$('#app'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function login(mode='masuk',msg='',ok=false,pre=''){S=null;const r=mode=='daftar';
 app.innerHTML=`<div id="login"><h1>GeoBox</h1><p style="color:var(--ts)">Belajar bangun ruang dengan visual & jaring-jaring</p><div class="card"><form id="fm">
 <div class="row"><button type="button" class="${r?'s':''}" style="flex:1" onclick="login('masuk')">Masuk Akun</button><button type="button" class="${r?'':'s'}" style="flex:1" onclick="login('daftar')">Daftar Baru</button></div>
-<label>${r?'Username / ID':'Username / Nama Lengkap'}</label><input type="text" id="u" value="${esc(pre)}" autocomplete="username"><label>Password</label><input type="password" id="pw">
-${r?'<label>Nama Lengkap</label><input type="text" id="nm"><label>Kelas / Rombel</label><input type="text" id="kl">':''}
-<div class="msg ${ok?'ok':'er'}" id="ms">${msg}</div><button style="width:100%;padding:12px">${r?'Buat Akun':'Masuk'}</button></form></div></div>`;
-$('#fm').onsubmit=e=>{e.preventDefault();const U=users(),u=$('#u').value.trim(),pw=$('#pw').value,ms=t=>{$('#ms').className='msg er';$('#ms').textContent=t};
-if(!r){if(!u||!pw)return ms('Username/Nama dan Password wajib diisi.');const c=Object.values(U).filter(a=>a.u.toLowerCase()==u.toLowerCase()||a.n.toLowerCase()==u.toLowerCase());
-if(!c.length)return ms('Akun tidak ditemukan. Silakan daftar terlebih dahulu.');const a=c.find(a=>a.h==hash(pw));if(!a)return ms('Password salah. Coba lagi.');cur=a;menu()}
-else{const n=$('#nm').value.trim(),k=$('#kl').value.trim();if(!(u&&pw&&n&&k))return ms('Semua kolom wajib diisi.');if(/\s/.test(u)||u.length<3)return ms('Username minimal 3 karakter dan tanpa spasi.');
-if(pw.length<4)return ms('Password minimal 4 karakter.');if(U[u.toLowerCase()])return ms('Username sudah dipakai. Pilih username lain.');
-U[u.toLowerCase()]={u,n,k,h:hash(pw)};try{localStorage.setItem('geobox_users',JSON.stringify(U))}catch(x){return ms('Gagal menyimpan akun (penyimpanan browser dinonaktifkan).')}login('masuk','Akun berhasil dibuat! Silakan masuk.',true,u)}};
+<label>${r?'Daftar sebagai':'Masuk sebagai'}</label><select id="rl" onchange="var d=$('#kdw');if(d)d.style.display=this.value=='guru'?'block':'none'"><option value="siswa">Siswa</option><option value="guru">Guru</option></select>
+<label>Username</label><input type="text" id="u" value="${esc(pre)}" autocomplete="username" placeholder="huruf/angka, tanpa spasi"><label>Password</label><input type="password" id="pw" placeholder="minimal 6 karakter">
+${r?`<label>Nama Lengkap</label><input type="text" id="nm"><label>Kelas / Rombel</label><input type="text" id="kl"><div id="kdw" style="display:none"><label>Kode Guru</label><input type="password" id="kg"></div>`:''}
+<div class="msg ${ok?'ok':'er'}" id="ms">${msg}</div><button id="sb" style="width:100%;padding:12px">${r?'Buat Akun':'Masuk'}</button></form></div></div>`;
+$('#fm').onsubmit=async e=>{e.preventDefault();const u=$('#u').value.trim(),pw=$('#pw').value,rl=$('#rl').value,ms=(t,g)=>{$('#ms').className='msg '+(g?'ok':'er');$('#ms').textContent=t},b=$('#sb');
+if(!u||!pw)return ms('Username dan Password wajib diisi.');
+if(!r){b.disabled=true;want=rl;try{await signInWithEmailAndPassword(auth,em(u),pw)}catch(x){want=null;ms(errT(x))}b.disabled=false;return}
+const n=$('#nm').value.trim(),k=$('#kl').value.trim(),kg=$('#kg').value;
+if(!(n&&k))return ms('Semua kolom wajib diisi.');if(!/^[a-zA-Z0-9._-]{3,}$/.test(u))return ms('Username minimal 3 karakter: huruf, angka, titik, strip, atau garis bawah.');
+if(pw.length<6)return ms('Password minimal 6 karakter.');if(rl=='guru'&&!kg)return ms('Isi kode guru.');
+b.disabled=true;busy=true;
+try{const c=await createUserWithEmailAndPassword(auth,em(u),pw),d={u,n,k,r:rl};if(rl=='guru')d.kg=kg;
+try{await setDoc(doc(db,'users',c.user.uid),d)}catch(x){await c.user.delete();busy=false;b.disabled=false;return ms(rl=='guru'?'Kode guru salah.':'Gagal menyimpan data akun.')}
+delete d.kg;cur={id:c.user.uid,...d};busy=false;menu()}catch(x){busy=false;b.disabled=false;ms(errT(x))}};
 $('#u').focus()}
 /* ===== Menu utama ===== */
+const bar=()=>`<div class="mw"><button class="s" onclick="dd(event)" title="Menu" style="font-size:1.2rem;padding:6px 14px">⋮</button><div id="dd" class="dd"><a onclick="menu()">🏠 Menu Utama</a><a onclick="latihan()">✏️ Latihan Soal</a>${cur&&cur.r=='guru'?'<a onclick="menu()">👩‍🏫 Panel Guru</a>':''}<a onclick="logout()">🔁 Pindah Login / Ganti Akun</a></div></div>`;
+const dd=e=>{e.stopPropagation();$('#dd').classList.toggle('o')};
+document.addEventListener('click',()=>{const d=$('#dd');if(d)d.classList.remove('o')});
+const panelGuru=()=>cur.r=='guru'?'<div id="pg"></div>':'';
+async function loadGuru(){if(cur.r!='guru')return;const el=$('#pg');if(!el)return;try{const q=await getDocs(collection(db,'users')),L=q.docs.map(d=>d.data()).filter(a=>a.r!='guru');
+el.innerHTML=`<div class="card mt"><h3>Panel Guru — Daftar Siswa (${L.length})</h3>${L.length?`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><tr style="color:var(--ts)"><th>Nama</th><th>Kelas</th><th>Username</th><th>Bangun dijelajahi</th><th>Latihan</th><th>Rata-rata</th></tr>${L.map(a=>{const nl=a.nilai||[];return`<tr><td>${esc(a.n)}</td><td>${esc(a.k)}</td><td>@${esc(a.u)}</td><td>${Object.entries(a.jelajah||{}).map(([k,v])=>`${SH[k]?SH[k].n:esc(k)} (${v}×)`).join(', ')||'-'}</td><td>${nl.length}×</td><td><b>${nl.length?Math.round(nl.reduce((t,n)=>t+n.n,0)/nl.length):'-'}</b></td></tr>`}).join('')}</table></div>`:'<p>Belum ada siswa terdaftar.</p>'}</div>`}catch(e){el.innerHTML='<div class="card mt er">Gagal memuat daftar siswa.</div>'}}
 function menu(){S=null;cancelAnimationFrame(anim);
-app.innerHTML=`<div class="card row"><div><h1 style="font-size:1.7rem">GeoBox</h1><span style="color:var(--ts)">Halo, ${esc(cur.n)}! • Kelas ${esc(cur.k)} • @${esc(cur.u)}</span></div><button class="s sp" onclick="login()">Keluar / Ganti Akun</button></div>
-<div class="card mt"><h2>Apa itu Bangun Ruang?</h2><p>Bangun ruang adalah bangun geometri tiga dimensi yang memiliki panjang, lebar, dan tinggi, sehingga menempati ruang dan memiliki volume. Permukaannya dibatasi oleh sisi (bidang datar atau lengkung), rusuk (pertemuan dua sisi), dan titik sudut.</p>
+app.innerHTML=`<div class="card row">${bar()}<div><h1 style="font-size:1.7rem">GeoBox</h1><span style="color:var(--ts)">Halo, ${esc(cur.n)}! • ${cur.r=='guru'?'Guru':'Siswa'} • Kelas ${esc(cur.k)} • @${esc(cur.u)}</span></div><button class="s sp" onclick="logout()">Keluar / Ganti Akun</button></div>
+${panelGuru()}<div class="card mt"><h2>Apa itu Bangun Ruang?</h2><p>Bangun ruang adalah bangun geometri tiga dimensi yang memiliki panjang, lebar, dan tinggi, sehingga menempati ruang dan memiliki volume. Permukaannya dibatasi oleh sisi (bidang datar atau lengkung), rusuk (pertemuan dua sisi), dan titik sudut.</p>
 <h3>Apa manfaatnya?</h3><ul><li><b>Sehari-hari:</b> menghitung kapasitas kardus, galon, dan tangki air (volume), serta kebutuhan cat, kain, atau kertas kado (luas permukaan).</li>
 <li><b>Pembelajaran geometri:</b> melatih visualisasi spasial, memahami hubungan rumus luas & volume, dan melihat bagaimana jaring-jaring membentuk bangun ruang.</li><li><b>Dunia kerja:</b> arsitektur, teknik sipil, desain kemasan, manufaktur, hingga animasi dan game 3D.</li></ul>
 <div class="note">💡 ${SH.kubus.note}</div></div><h2 class="mt">Pilih Bangun Ruang</h2><div class="grid mt">${Object.entries(SH).map(([k,s])=>`<div class="card sh"><canvas data-k="${k}"></canvas><h3>${s.n}</h3><p>${s.d}</p><button onclick="explore('${k}')">Eksplor</button></div>`).join('')}</div>`;
-thumbs()}
+thumbs();loadGuru()}
 function thumbs(){document.querySelectorAll('canvas[data-k]').forEach(c=>{const s=SH[c.dataset.k];draw(c,s.b(Object.fromEntries(s.p.map(a=>[a[0],a[2]]))),{op:0,yaw:0,pitch:0,labels:false,pad:.8})})}
+/* ===== Latihan soal ===== */
+let Q=null;const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function mkQ(sel){const ks=Object.keys(SH),L=[];for(let i=0;i<5;i++){const k=sel=='all'?ks[rnd(0,ks.length-1)]:sel,v={};SH[k].p.forEach(([id])=>v[id]=rnd(2,12));const r=calc[k](v),t=rnd(0,1)?'lp':'v';L.push({k,v,t,ans:r[t],r})}return L}
+function latihan(){S=null;cancelAnimationFrame(anim);Q=null;const rw=(cur.nilai||[]).slice(-8).reverse();
+app.innerHTML=`<div class="card row">${bar()}<h2>Latihan Soal</h2><span class="sp" style="color:var(--ts)">${esc(cur.n)}</span></div>
+<div class="card mt"><h3>Pilih topik (5 soal, dinilai otomatis)</h3><div class="row mt"><select id="tp" style="max-width:300px"><option value="all">Semua bangun ruang (acak)</option>${Object.entries(SH).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}</select><button onclick="mulai()">Mulai Latihan</button></div></div>
+<div class="card mt"><h3>Riwayat Nilai</h3>${rw.length?`<table style="width:100%;border-collapse:collapse"><tr style="color:var(--ts)"><th>Tanggal</th><th>Topik</th><th>Benar</th><th>Nilai</th></tr>${rw.map(n=>`<tr><td>${new Date(n.t).toLocaleDateString('id-ID')}</td><td>${n.k=='all'?'Semua':SH[n.k]?SH[n.k].n:esc(n.k)}</td><td>${n.b}/${n.j}</td><td><b>${n.n}</b></td></tr>`).join('')}</table>`:'<p>Belum ada riwayat. Yuk mulai latihan!</p>'}</div>`}
+function mulai(){const s=$('#tp').value;Q={sel:s,i:0,b:0,list:mkQ(s)};soal()}
+function ulang(){const s=Q.sel;Q={sel:s,i:0,b:0,list:mkQ(s)};soal()}
+function soal(){const q=Q.list[Q.i],s=SH[q.k];
+app.innerHTML=`<div class="card row">${bar()}<h2>Latihan Soal</h2><span class="sp" style="color:var(--ts)">Soal ${Q.i+1} dari ${Q.list.length} • Benar: ${Q.b}</span></div>
+<div class="card mt"><h3>${s.n}</h3><p style="font-size:1.05rem">Sebuah ${s.n.toLowerCase()} memiliki ukuran: <b>${s.p.map(([id,l])=>`${l} = ${q.v[id]}`).join(', ')}</b>.<br>Hitunglah <b>${q.t=='lp'?'luas permukaan':'volume'}</b>-nya. <small style="color:var(--ts)">(π = 3,14159; jawaban boleh dibulatkan 2 desimal)</small></p>
+<form id="qf" class="row"><input type="text" id="aj" inputmode="decimal" style="max-width:220px" placeholder="Jawaban Anda" autocomplete="off"><button id="pk">Periksa</button></form><div id="hs" class="mt"></div></div>`;
+$('#aj').focus();$('#qf').onsubmit=e=>{e.preventDefault();if(q.done)return;const raw=$('#aj').value.trim().replace(',','.'),x=Number(raw);
+if(raw===''||!isFinite(x)){$('#hs').innerHTML='<div class="msg er">Isi jawaban dengan angka.</div>';return}
+q.done=1;const ok=Math.abs(x-q.ans)<=Math.max(.011,.005*Math.abs(q.ans));if(ok)Q.b++;const it=q.r.it.find(i=>i.t.startsWith(q.t=='lp'?'Luas Permukaan':'Volume'));
+$('#hs').innerHTML=`<div class="msg ${ok?'ok':'er'}">${ok?'✓ Benar!':'✗ Belum tepat.'} Jawaban yang benar: <b>${f(q.ans,2)} ${it.u}</b></div><div class="note" style="font-style:normal"><b>Pembahasan</b><br>Rumus: ${it.fm}<br>Substitusi: ${it.st.join(' ; ')}<br>Hasil: = ${f(it.v)} ${it.u}</div><button class="mt" onclick="lanjut()">${Q.i+1<Q.list.length?'Soal Berikutnya →':'Lihat Hasil'}</button>`;$('#pk').disabled=true}}
+function lanjut(){if(Q.i+1<Q.list.length){Q.i++;soal();return}
+const n=Math.round(Q.b/Q.list.length*100),rec={t:Date.now(),k:Q.sel,b:Q.b,j:Q.list.length,n};cur.nilai=[...(cur.nilai||[]),rec];updateDoc(doc(db,'users',cur.id),{nilai:arrayUnion(rec)}).catch(()=>{});
+app.innerHTML=`<div class="card row">${bar()}<h2>Hasil Latihan</h2></div><div class="card mt" style="text-align:center"><h1 style="font-size:3rem">${n}</h1><p>Benar ${rec.b} dari ${rec.j} soal. ${n>=80?'Hebat sekali! 🎉':n>=60?'Bagus, terus berlatih!':'Jangan menyerah, coba lagi ya!'}</p><div class="row" style="justify-content:center"><button onclick="ulang()">Ulangi Topik Ini</button><button class="s" onclick="latihan()">Riwayat / Topik Lain</button><button class="s" onclick="menu()">Menu Utama</button></div></div>`}
 /* ===== Halaman eksplorasi ===== */
-function explore(k){const s=SH[k];S={k,s,op:0,yaw:0,pitch:0,labels:true,m:s.b(Object.fromEntries(s.p.map(a=>[a[0],a[2]])))};
-app.innerHTML=`<div class="card row"><button class="s" onclick="menu()">← Menu Utama</button><h2>Eksplorasi ${s.n}</h2><span class="sp" style="color:var(--ts)">${esc(cur.n)} • Kelas ${esc(cur.k)}</span></div>
+function explore(k){if(cur.id)updateDoc(doc(db,'users',cur.id),{['jelajah.'+k]:increment(1)}).catch(()=>{});const s=SH[k];S={k,s,op:0,yaw:0,pitch:0,labels:true,m:s.b(Object.fromEntries(s.p.map(a=>[a[0],a[2]])))};
+app.innerHTML=`<div class="card row">${bar()}<button class="s" onclick="menu()">← Menu Utama</button><h2>Eksplorasi ${s.n}</h2><span class="sp" style="color:var(--ts)">${esc(cur.n)} • Kelas ${esc(cur.k)}</span></div>
 <div class="card mt"><form id="inp" class="row" style="align-items:flex-end">${s.p.map(([id,l,d])=>`<div><label>${l}</label><input type="text" inputmode="decimal" id="i_${id}" value="${d}" style="width:150px"></div>`).join('')}<button>Hitung / Perbarui</button></form>
 <div class="msg" id="wr"></div>${s.note?`<div class="note">💡 ${s.note}</div>`:''}</div>
 <div class="split"><div class="card"><h3>Visualisasi & Jaring-Jaring</h3><small style="color:var(--ts)">Seret untuk memutar • klik dua kali untuk mereset sudut</small><canvas id="cv" class="mt"></canvas>
@@ -175,5 +213,10 @@ function setOp(v){S.op=v/100;draw($('#cv'),S.m,S);$('#stt').textContent=v<=1?'Ba
 function tog(){const sl=$('#sl');if(anim){cancelAnimationFrame(anim);anim=0;tgt=100-tgt}else tgt=+sl.value>=50?0:100;step()}
 function step(){const sl=$('#sl'),c=+sl.value;if(Math.abs(c-tgt)<=3){sl.value=tgt;setOp(tgt);anim=0;return}sl.value=c+(tgt>c?3:-3);setOp(+sl.value);anim=requestAnimationFrame(step)}
 addEventListener('resize',()=>{if(S)draw($('#cv'),S.m,S);else if(cur&&document.querySelector('canvas[data-k]'))thumbs()});
-login();
+const logout=()=>signOut(auth);
+Object.assign(window,{login,menu,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut});
+onAuthStateChanged(auth,async u=>{if(busy)return;if(!u){const m=pm;pm='';login('masuk',m);return}
+try{const d=await getDoc(doc(db,'users',u.uid));if(!d.exists()){login();return}const data=d.data();
+if(want&&data.r!=want){const w=want;want=null;pm=`Akun ini terdaftar sebagai ${data.r}, bukan ${w}. Pilih peran yang sesuai.`;await signOut(auth);return}
+want=null;cur={id:u.uid,...data};menu()}catch(e){login('masuk','Gagal memuat akun. Periksa koneksi & aturan Firestore.')}});
 </script></body></html>
