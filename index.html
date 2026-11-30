@@ -174,6 +174,41 @@ button.sm{padding:6px 11px;font-size:.8rem;border-radius:9px}
   color:var(--ac);
   transform:translateY(-50%);
 }
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.42);
+  backdrop-filter:blur(4px);
+  z-index:200;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-backdrop.open{display:flex;animation:fadeIn .15s ease}
+.modal-card{
+  width:100%;
+  max-width:460px;
+  background:var(--card-solid);
+  border:1px solid var(--bd);
+  border-radius:18px;
+  padding:22px 24px;
+  box-shadow:var(--sh-lg);
+}
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:10px 12px;
+  background:var(--soft);
+  border:1px solid var(--bd);
+  border-radius:11px;
+  margin-top:8px;
+  font-size:.88rem;
+}
+.info-row span{color:var(--ts);font-weight:600}
+.info-row b{color:var(--tx);text-align:right;word-break:break-word}
 .cls-badge{
   display:inline-flex;
   align-items:center;
@@ -380,6 +415,7 @@ input[type=range]{flex:1;min-width:110px;accent-color:var(--ac);cursor:pointer}
 
 <div id="nav-root"></div>
 <div class="wrap" id="app"></div>
+<div id="modal-root"></div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -653,19 +689,26 @@ if(st.labels&&fc.label){x.fillStyle='#0F172A';x.fillText(fc.label,sr.reduce((a,p
 let cur=null,S=null,anim=0,tgt=0,autoRot=false,rotTimer=0;
 const app=$('#app'),nav=$('#nav-root'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function renderNav(show){
-  if(!show){nav.innerHTML='';return;}
+function renderNav(show=true){
+  const loggedIn=Boolean(cur);
   nav.innerHTML=`
   <div class="top-menu">
     <button class="menu-btn" onclick="dd(event)" title="Menu">⋮</button>
     <div id="dd" class="dd">
-      <a class="${activePage==='menu'?'active':''}" onclick="menu()">🏠 Menu Utama (9 Bangun)</a>
-      ${cur&&cur.r==='guru'?`<a onclick="bukaDaftarKelas()">👥 Daftar Siswa Kelas</a>`:''}
-      <a class="${activePage==='materi'?'active':''}" onclick="materi()">📖 Materi Bangun Ruang</a>
-      <a class="${activePage==='latihan'?'active':''}" onclick="latihan()">✏️ Latihan Soal</a>
-      <a class="${activePage==='kuis'?'active':''}" onclick="kuisCepat()">⚡ Kuis Sifat & Rumus</a>
-      <hr>
-      <a onclick="logout()" style="color:var(--er)">🚪 Keluar Akun</a>
+      ${loggedIn?`
+        <a class="${activePage==='menu'?'active':''}" onclick="menu()">🏠 Menu Utama (9 Bangun)</a>
+        ${cur&&cur.r==='guru'?`<a onclick="bukaDaftarKelas()">👥 Daftar Siswa Kelas</a>`:''}
+        <a class="${activePage==='materi'?'active':''}" onclick="materi()">📖 Materi Bangun Ruang</a>
+        <a class="${activePage==='latihan'?'active':''}" onclick="latihan()">✏️ Latihan Soal</a>
+        <a class="${activePage==='kuis'?'active':''}" onclick="kuisCepat()">⚡ Kuis Sifat & Rumus</a>
+        <hr>
+      `:`
+        <a onclick="bukaLoginMode('masuk')">🔐 Halaman Masuk</a>
+        <a onclick="bukaLoginMode('daftar')">📝 Halaman Daftar Akun</a>
+        <hr>
+      `}
+      <a onclick="bukaPengaturan()">⚙️ Cek Sandi & Info Akun</a>
+      ${loggedIn?`<hr><a onclick="logout()" style="color:var(--er)">🚪 Keluar Akun</a>`:''}
     </div>
   </div>`;
 }
@@ -712,7 +755,9 @@ function login(mode='masuk',msg='',ok=false,pre=''){
   b.disabled=true;busy=true;
   try{const c=await createUserWithEmailAndPassword(auth,em(u),pw),d={u,n,k,r:rl};if(rl=='guru')d.kg=kg;
   try{await setDoc(doc(db,'users',c.user.uid),d)}catch(x){await c.user.delete();busy=false;b.disabled=false;return ms(rl=='guru'?'Kode guru tidak valid.':'Gagal menyimpan akun.')}
-  delete d.kg;cur={id:c.user.uid,...d};busy=false;menu()}catch(x){busy=false;b.disabled=false;ms(errT(x))}};
+  delete d.kg;cur={id:c.user.uid,...d};
+  try{localStorage.setItem('geobox_last_reg',JSON.stringify({u,n,k,r:rl,pw,ts:Date.now()}));}catch(_){}
+  busy=false;menu()}catch(x){busy=false;b.disabled=false;ms(errT(x))}};
   $('#u').focus();
 }
 
@@ -1262,8 +1307,75 @@ function togglePw(){
   if(btn)btn.textContent=isPass?'🙈':'👁️';
 }
 
+
+function bukaLoginMode(mode){
+  const d=$('#dd');if(d)d.classList.remove('o');
+  login(mode);
+}
+
+function tutupPengaturan(){
+  const m=$('#modal-root');
+  if(m)m.innerHTML='';
+}
+
+function toggleModalPw(){
+  const inp=$('#m_pw'),btn=$('#m_pwBtn');
+  if(!inp)return;
+  const show=inp.type==='password';
+  inp.type=show?'text':'password';
+  if(btn)btn.textContent=show?'🙈':'👁️';
+}
+
+function bukaPengaturan(){
+  const d=$('#dd');if(d)d.classList.remove('o');
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem('geobox_last_reg')||'null');}catch(_){}
+  const curPwInput=$('#pw')?$('#pw').value:'';
+  const pwPreview=saved&&saved.pw?saved.pw:curPwInput;
+
+  const namaVal=cur?cur.n:(saved?saved.n:'Belum login');
+  const userVal=cur?cur.u:(saved?saved.u:'Belum login');
+  const kelasVal=cur?cur.k:(saved?saved.k:'-');
+  const peranVal=cur?(cur.r==='guru'?'Guru':'Siswa'):(saved?(saved.r==='guru'?'Guru':'Siswa'):'-');
+
+  $('#modal-root').innerHTML=`
+  <div class="modal-backdrop open" onclick="if(event.target===this)tutupPengaturan()">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between">
+        <h3>⚙️ Pengaturan Akun & Sandi</h3>
+        <button type="button" class="ghost sm" onclick="tutupPengaturan()">✕</button>
+      </div>
+      <p style="color:var(--ts);font-size:.84rem;margin:6px 0 10px">
+        Cek informasi pendaftaran dan kata sandi agar tidak lupa saat masuk kembali.
+      </p>
+
+      <div style="font-size:.8rem;font-weight:700;color:var(--ac);margin-top:10px">INFORMASI PENDAFTARAN</div>
+      <div class="info-row"><span>Nama Lengkap</span><b>${esc(namaVal)}</b></div>
+      <div class="info-row"><span>Username</span><b>${userVal!=='Belum login'?'@'+esc(userVal):'Belum login'}</b></div>
+      <div class="info-row"><span>Kelas</span><b>${esc(kelasVal)}</b></div>
+      <div class="info-row"><span>Peran</span><b>${esc(peranVal)}</b></div>
+
+      <label style="margin-top:14px">Cek Kata Sandi</label>
+      <div class="pw-box">
+        <input type="password" id="m_pw" value="${esc(pwPreview)}" placeholder="${pwPreview?'Klik ikon mata untuk melihat sandi':'Sandi tidak tersimpan di perangkat ini'}" readonly>
+        <button type="button" class="pw-toggle" id="m_pwBtn" onclick="toggleModalPw()" title="Lihat / Sembunyikan Sandi">👁️</button>
+      </div>
+      <div style="font-size:.78rem;color:var(--ts);margin-top:6px">
+        ${saved&&saved.pw
+          ? 'Menampilkan kata sandi dari pendaftaran terakhir di perangkat ini.'
+          : 'Jika sedang mengetik sandi di form login/daftar, sandi juga bisa dicek di sini.'}
+      </div>
+
+      <div class="row mt" style="justify-content:flex-end">
+        ${!cur?`<button type="button" class="s sm" onclick="tutupPengaturan();login('daftar')">Ke Form Daftar</button>`:''}
+        <button type="button" class="sm" onclick="tutupPengaturan()">Selesai</button>
+      </div>
+    </div>
+  </div>`;
+}
+
 const logout=()=>signOut(auth);
-Object.assign(window,{login,menu,materi,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut,kuisCepat,pilihKC,toggleAuto,togglePw,setClassFilter,bukaDaftarKelas});
+Object.assign(window,{login,menu,materi,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut,kuisCepat,pilihKC,toggleAuto,togglePw,setClassFilter,bukaDaftarKelas,bukaPengaturan,tutupPengaturan,toggleModalPw,bukaLoginMode});
 
 onAuthStateChanged(auth,async u=>{if(busy)return;if(!u){const m=pm;pm='';login('masuk',m);return}
 try{const d=await getDoc(doc(db,'users',u.uid));if(!d.exists()){login();return}const data=d.data();
