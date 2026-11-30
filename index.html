@@ -28,8 +28,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-ap
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,setDoc,getDoc,getDocs,collection,updateDoc,increment,arrayUnion}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ====== ISI DENGAN KONFIGURASI FIREBASE ANDA (Project settings > Your apps > Web app) ======
-const firebaseConfig={apiKey:"AIzaSyD6MCzNJ24uFUgTymbIHaNU3CJUhUwCBB0",authDomain:"geobox-1dda7.firebaseapp.com"",projectId:"geobox-1dda7",appId:"1:929935417235:web:8200c4b1486c5f82825266"};
-const fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),db=getFirestore(fbApp);
+const firebaseConfig={apiKey:"AIzaSyD6MCzNJ24uFUgTymbIHaNU3CJUhUwCBB0",authDomain:"geobox-1dda7.firebaseapp.com",projectId:"geobox-1dda7",appId:"1:929935417235:web:8200c4b1486c5f82825266"};
 const em=u=>u.toLowerCase()+'@geobox.app',errT=x=>({'auth/invalid-credential':'Username atau password salah.','auth/user-not-found':'Username atau password salah.','auth/wrong-password':'Username atau password salah.','auth/email-already-in-use':'Username sudah dipakai. Pilih username lain.','auth/weak-password':'Password minimal 6 karakter.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Tidak ada koneksi internet.'}[x.code]||'Terjadi kesalahan: '+(x.code||x.message));
 let busy=false,want=null,pm='';
 const $=s=>document.querySelector(s),PI=Math.PI,AC='#2F80ED';
