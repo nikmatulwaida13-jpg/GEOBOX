@@ -140,12 +140,13 @@ if(st.labels&&fc.label){x.fillStyle='#1F3350';x.fillText(fc.label,sr.reduce((a,p
 let cur=null,S=null,anim=0,tgt=0;
 const app=$('#app'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function login(mode='masuk',msg='',ok=false,pre=''){S=null;const r=mode=='daftar';
-app.innerHTML=`<div id="login"><h1>GeoBox</h1><p style="color:var(--ts)">Belajar bangun ruang dengan visual & jaring-jaring</p><div class="card"><form id="fm">
+app.innerHTML=`<div id="login"><h1>GeoBox</h1><p style="color:var(--ts)">Belajar bangun ruang dengan visual & jaring-jaring <small>(versi 3)</small></p><div class="card"><form id="fm">
 <div class="row"><button type="button" class="${r?'s':''}" style="flex:1" onclick="login('masuk')">Masuk Akun</button><button type="button" class="${r?'':'s'}" style="flex:1" onclick="login('daftar')">Daftar Baru</button></div>
-<label>${r?'Daftar sebagai':'Masuk sebagai'}</label><select id="rl" onchange="var d=$('#kdw');if(d)d.style.display=this.value=='guru'?'block':'none'"><option value="siswa">Siswa</option><option value="guru">Guru</option></select>
+<label>${r?'Daftar sebagai':'Masuk sebagai'}</label><select id="rl"><option value="siswa">Siswa</option><option value="guru">Guru</option></select>
 <label>Username</label><input type="text" id="u" value="${esc(pre)}" autocomplete="username" placeholder="huruf/angka, tanpa spasi"><label>Password</label><input type="password" id="pw" placeholder="minimal 6 karakter">
 ${r?`<label>Nama Lengkap</label><input type="text" id="nm"><label>Kelas / Rombel</label><input type="text" id="kl"><div id="kdw" style="display:none"><label>Kode Guru</label><input type="password" id="kg"></div>`:''}
 <div class="msg ${ok?'ok':'er'}" id="ms">${msg}</div><button id="sb" style="width:100%;padding:12px">${r?'Buat Akun':'Masuk'}</button></form></div></div>`;
+const sync=()=>{const d=$('#kdw');if(d)d.style.display=$('#rl').value=='guru'?'block':'none'};$('#rl').onchange=sync;sync();
 $('#fm').onsubmit=async e=>{e.preventDefault();const u=$('#u').value.trim(),pw=$('#pw').value,rl=$('#rl').value,ms=(t,g)=>{$('#ms').className='msg '+(g?'ok':'er');$('#ms').textContent=t},b=$('#sb');
 if(!u||!pw)return ms('Username dan Password wajib diisi.');
 if(!r){b.disabled=true;want=rl;try{await signInWithEmailAndPassword(auth,em(u),pw)}catch(x){want=null;ms(errT(x))}b.disabled=false;return}
