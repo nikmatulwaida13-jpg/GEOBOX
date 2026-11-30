@@ -151,6 +151,40 @@ button.ghost{background:var(--card-solid);color:var(--ts);border:1px solid var(-
 button.ghost:hover{background:var(--soft);color:var(--tx);border-color:#CBD5E1}
 button.sm{padding:6px 11px;font-size:.8rem;border-radius:9px}
 
+.pw-box{
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.pw-box input{padding-right:42px}
+.pw-toggle{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  background:transparent;
+  color:var(--ts);
+  border:0;
+  padding:4px 6px;
+  font-size:.95rem;
+  border-radius:8px;
+}
+.pw-toggle:hover{
+  background:var(--ps);
+  color:var(--ac);
+  transform:translateY(-50%);
+}
+.cls-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 9px;
+  border-radius:8px;
+  font-size:.78rem;
+  font-weight:700;
+  background:#DBEAFE;
+  color:#1E40AF;
+  border:1px solid #BFDBFE;
+}
 input[type=text],input[type=password],input[type=number],select{
   width:100%;
   padding:10px 13px;
@@ -626,6 +660,7 @@ function renderNav(show){
     <button class="menu-btn" onclick="dd(event)" title="Menu">⋮</button>
     <div id="dd" class="dd">
       <a class="${activePage==='menu'?'active':''}" onclick="menu()">🏠 Menu Utama (9 Bangun)</a>
+      ${cur&&cur.r==='guru'?`<a onclick="bukaDaftarKelas()">👥 Daftar Siswa Kelas</a>`:''}
       <a class="${activePage==='materi'?'active':''}" onclick="materi()">📖 Materi Bangun Ruang</a>
       <a class="${activePage==='latihan'?'active':''}" onclick="latihan()">✏️ Latihan Soal</a>
       <a class="${activePage==='kuis'?'active':''}" onclick="kuisCepat()">⚡ Kuis Sifat & Rumus</a>
@@ -657,8 +692,11 @@ function login(mode='masuk',msg='',ok=false,pre=''){
         <label>Username</label>
         <input type="text" id="u" value="${esc(pre)}" autocomplete="username" placeholder="Contoh: nikma24">
         <label>Password</label>
-        <input type="password" id="pw" placeholder="Minimal 6 karakter">
-        ${r?`<label>Nama Lengkap</label><input type="text" id="nm" placeholder="Nama lengkap"><label>Kelas</label><input type="text" id="kl" placeholder="Contoh: A11"><div id="kdw" style="display:none"><label>Kode Guru</label><input type="password" id="kg" placeholder="Masukkan kode guru"></div>`:''}
+        <div class="pw-box">
+          <input type="password" id="pw" placeholder="Minimal 6 karakter">
+          <button type="button" class="pw-toggle" id="pwBtn" onclick="togglePw()" title="Lihat / Sembunyikan Password">👁️</button>
+        </div>
+        ${r?`<label>Nama Lengkap</label><input type="text" id="nm" placeholder="Nama lengkap"><label>Kelas</label><input type="text" id="kl" placeholder="Contoh: VIII A, VIII 1, atau A11"><div id="kdw" style="display:none"><label>Kode Guru</label><input type="password" id="kg" placeholder="Masukkan kode guru"></div>`:''}
         <div class="msg ${ok?'ok':'er'}" id="ms">${msg}</div>
         <button id="sb" style="width:100%;padding:12px">${r?'Buat Akun':'Masuk'}</button>
       </form>
@@ -679,9 +717,87 @@ function login(mode='masuk',msg='',ok=false,pre=''){
 }
 
 /* ===== Menu Utama (Susunan 3x3 = 9 Bangun Ruang Sisi Datar) ===== */
+let guruStudents=[];
+let selectedClassFilter='ALL';
+
 const panelGuru=()=>cur.r=='guru'?'<div id="pg"></div>':'';
-async function loadGuru(){if(cur.r!='guru')return;const el=$('#pg');if(!el)return;try{const q=await getDocs(collection(db,'users')),L=q.docs.map(d=>d.data()).filter(a=>a.r!='guru');
-el.innerHTML=`<div class="card mt"><h3>Rekap Siswa (${L.length})</h3>${L.length?`<div style="overflow:auto;margin-top:10px"><table><tr><th>Nama</th><th>Kelas</th><th>Latihan</th><th>Rata-rata</th></tr>${L.map(a=>{const nl=a.nilai||[];return`<tr><td><b>${esc(a.n)}</b><br><small style="color:var(--ts)">@${esc(a.u)}</small></td><td>${esc(a.k)}</td><td>${nl.length}×</td><td><span class="badge">${nl.length?Math.round(nl.reduce((t,n)=>t+n.n,0)/nl.length):'-'}</span></td></tr>`}).join('')}</table></div>`:'<p style="color:var(--ts);margin:8px 0 0">Belum ada siswa terdaftar.</p>'}</div>`}catch(e){el.innerHTML='<div class="card mt er">Gagal memuat data siswa.</div>'}}
+
+function renderGuruCard(){
+  const el=$('#pg');
+  if(!el||cur.r!='guru')return;
+  const classes=[...new Set(guruStudents.map(a=>String(a.k||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  const filtered=selectedClassFilter==='ALL'
+    ? guruStudents
+    : guruStudents.filter(a=>String(a.k||'').trim()===selectedClassFilter);
+
+  el.innerHTML=`<div class="card mt">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div>
+        <h3>Daftar & Rekap Siswa (${filtered.length}${selectedClassFilter!=='ALL'?' / '+guruStudents.length:''})</h3>
+        <span style="color:var(--ts);font-size:.82rem">Pembeda per kelas & rekap nilai latihan</span>
+      </div>
+      <div style="min-width:190px">
+        <select id="clsFilter" onchange="setClassFilter(this.value)">
+          <option value="ALL" ${selectedClassFilter==='ALL'?'selected':''}>Semua Kelas (${guruStudents.length})</option>
+          ${classes.map(c=>{
+            const jml=guruStudents.filter(x=>String(x.k||'').trim()===c).length;
+            return `<option value="${esc(c)}" ${selectedClassFilter===c?'selected':''}>Kelas ${esc(c)} (${jml})</option>`;
+          }).join('')}
+        </select>
+      </div>
+    </div>
+    ${filtered.length
+      ? `<div style="overflow:auto;margin-top:12px">
+          <table>
+            <tr><th>Nama</th><th>Kelas</th><th>Latihan</th><th>Rata-rata</th></tr>
+            ${filtered.map(a=>{
+              const nl=a.nilai||[];
+              return `<tr>
+                <td><b>${esc(a.n)}</b><br><small style="color:var(--ts)">@${esc(a.u)}</small></td>
+                <td><span class="cls-badge">${esc(a.k)}</span></td>
+                <td>${nl.length}×</td>
+                <td><span class="badge">${nl.length?Math.round(nl.reduce((t,n)=>t+n.n,0)/nl.length):'-'}</span></td>
+              </tr>`;
+            }).join('')}
+          </table>
+        </div>`
+      : '<p style="color:var(--ts);margin:10px 0 0">Belum ada siswa pada kelas ini.</p>'
+    }
+  </div>`;
+}
+
+function setClassFilter(val){
+  selectedClassFilter=val;
+  renderGuruCard();
+}
+
+function bukaDaftarKelas(){
+  const d=$('#dd');
+  if(d)d.classList.remove('o');
+  if(activePage!=='menu'){
+    menu();
+    setTimeout(()=>{
+      const el=$('#pg');
+      if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+    },120);
+  }else{
+    const el=$('#pg');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+async function loadGuru(){
+  if(cur.r!='guru')return;
+  const el=$('#pg');
+  if(!el)return;
+  try{
+    const q=await getDocs(collection(db,'users'));
+    guruStudents=q.docs.map(d=>d.data()).filter(a=>a.r!='guru');
+    renderGuruCard();
+  }catch(e){
+    el.innerHTML='<div class="card mt er">Gagal memuat data siswa.</div>';
+  }
+}
 
 function menu(){
   activePage='menu';
@@ -946,7 +1062,7 @@ function latihan(){
       <div style="flex:1;min-width:190px">
         <label style="margin-top:0">Topik</label>
         <select id="tp">
-          <option value="all">Semua 9 Bangun Ruang (Acak)</option>
+          <option value="all">Acak / Random (Semua Bangun)</option>
           ${Object.entries(SH).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}
         </select>
       </div>
@@ -1137,8 +1253,17 @@ function setOp(v){S.op=v/100;draw($('#cv'),S.m,S);$('#stt').textContent=v<=1?'Te
 function tog(){const sl=$('#sl');if(anim){cancelAnimationFrame(anim);anim=0;tgt=100-tgt}else tgt=+sl.value>=50?0:100;step()}
 function step(){const sl=$('#sl'),c=+sl.value;if(Math.abs(c-tgt)<=3){sl.value=tgt;setOp(tgt);anim=0;return}sl.value=c+(tgt>c?3:-3);setOp(+sl.value);anim=requestAnimationFrame(step)}
 addEventListener('resize',()=>{if(S)draw($('#cv'),S.m,S);else if(cur&&document.querySelector('canvas[data-k]'))thumbs()});
+
+function togglePw(){
+  const inp=$('#pw'),btn=$('#pwBtn');
+  if(!inp)return;
+  const isPass=inp.type==='password';
+  inp.type=isPass?'text':'password';
+  if(btn)btn.textContent=isPass?'🙈':'👁️';
+}
+
 const logout=()=>signOut(auth);
-Object.assign(window,{login,menu,materi,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut,kuisCepat,pilihKC,toggleAuto});
+Object.assign(window,{login,menu,materi,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut,kuisCepat,pilihKC,toggleAuto,togglePw,setClassFilter,bukaDaftarKelas});
 
 onAuthStateChanged(auth,async u=>{if(busy)return;if(!u){const m=pm;pm='';login('masuk',m);return}
 try{const d=await getDoc(doc(db,'users',u.uid));if(!d.exists()){login();return}const data=d.data();
