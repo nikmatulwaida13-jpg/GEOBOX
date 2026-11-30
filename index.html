@@ -1,54 +1,387 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GeoBox — Belajar Bangun Ruang</title>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoBox — Studio Bangun Ruang Sisi Datar & Jaring-Jaring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF6FF;--card:#fff;--ac:#2F80ED;--acd:#1B5FC4;--ps:#DCEBFF;--soft:#F6FAFF;--tx:#1F3350;--ts:#5F7896;--bd:#C9DDF7;--ok:#3DAA7D;--er:#E5586B}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-.wrap{max-width:1250px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sp{margin-left:auto}.mt{margin-top:12px}
-h1,h2,h3{margin:0;color:var(--acd)}h1{font-size:2.2rem;color:var(--ac)}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:var(--ac);color:#fff}
-button:hover{background:var(--acd)}button.s{background:var(--ps);color:var(--acd)}button.s:hover{background:#C5DCFB}
-input[type=text],input[type=password]{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--soft);color:var(--tx);font:inherit}
-input:focus{outline:2px solid var(--ac)}select{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--soft);color:var(--tx);font:inherit}table td,table th{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left}label{font-size:.8rem;font-weight:700;color:var(--ts);display:block;margin-top:8px}
-#login{max-width:400px;margin:6vh auto;text-align:center}#login .card{text-align:left;padding:26px}
-.msg{min-height:1.3em;font-size:.85rem;font-weight:700;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.sh{text-align:center}.sh canvas{width:100%;height:120px;background:var(--soft);border-radius:12px}.sh p{margin:4px 0 10px;color:var(--ts);font-size:.85rem}
-.note{background:var(--ps);border-radius:12px;padding:8px 12px;font-style:italic;font-size:.85rem;margin-top:10px}
-.split{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-top:12px}@media(max-width:900px){.split{grid-template-columns:1fr}}
-#cv{width:100%;height:420px;background:var(--soft);border-radius:12px;touch-action:none;cursor:grab}
-input[type=range]{flex:1;min-width:120px;accent-color:var(--ac)}
-.stat{flex:1;background:var(--ps);border-radius:12px;padding:8px;text-align:center}.stat small{display:block;color:var(--ts);font-weight:700}.stat b{color:var(--acd);font-size:1.05rem}
-#res{max-height:430px;overflow:auto;margin-top:8px;padding-right:6px}.it h4{margin:12px 0 2px;color:var(--acd)}.it i{display:block;margin-left:10px}.it div{margin-left:20px}.it .r{color:var(--ok);font-weight:700;margin:2px 0 0 10px}.it small{color:var(--ts);font-weight:700}
-.mw{position:relative}.dd{display:none;position:absolute;left:0;top:115%;z-index:20;background:#fff;border:1px solid var(--bd);border-radius:12px;min-width:250px;box-shadow:0 8px 24px rgba(30,60,120,.18);padding:6px}.dd.o{display:block}.dd a{display:block;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}.dd a:hover{background:var(--ps)}
-</style></head><body><div class="wrap" id="app"></div>
+:root{
+  --bg:#EEF5FF;
+  --bg-grad:radial-gradient(circle at 12% 8%, #E0EEFF 0%, #F4F8FE 48%, #EAF2FC 100%);
+  --card:rgba(255,255,255,.92);
+  --card-solid:#FFFFFF;
+  --ac:#2563EB;
+  --acd:#1D4ED8;
+  --ac-soft:rgba(37,99,235,.1);
+  --ps:#EFF6FF;
+  --soft:#F8FAFC;
+  --tx:#0F172A;
+  --ts:#64748B;
+  --bd:#DCE7F7;
+  --ok:#059669;
+  --ok-bg:#ECFDF5;
+  --er:#DC2626;
+  --er-bg:#FEF2F2;
+  --wa:#D97706;
+  --wa-bg:#FFFBEB;
+  --sh:0 10px 30px -10px rgba(15,23,42,.07), 0 2px 6px -1px rgba(37,99,235,.04);
+  --sh-lg:0 20px 45px -12px rgba(15,23,42,.12), 0 4px 12px -2px rgba(37,99,235,.06);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  background-image:var(--bg-grad);
+  background-attachment:fixed;
+  color:var(--tx);
+  font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+
+/* Tombol Titik Tiga Fixed di Pojok Kiri Atas */
+.top-menu{
+  position:fixed;
+  top:16px;
+  left:16px;
+  z-index:120;
+}
+.menu-btn{
+  width:42px;
+  height:42px;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--card-solid);
+  color:var(--tx);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  box-shadow:var(--sh);
+  font-size:1.25rem;
+  transition:.18s ease;
+}
+.menu-btn:hover{
+  background:var(--ps);
+  color:var(--ac);
+  border-color:#BFDBFE;
+  transform:translateY(-1px);
+}
+.dd{
+  display:none;
+  position:absolute;
+  left:0;
+  top:50px;
+  background:var(--card-solid);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  min-width:230px;
+  box-shadow:var(--sh-lg);
+  padding:6px;
+}
+.dd.o{display:block;animation:fadeIn .15s ease}
+.dd a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:.9rem;
+  color:var(--tx);
+  transition:.15s;
+}
+.dd a:hover{background:var(--ps);color:var(--ac)}
+.dd a.active{background:var(--ps);color:var(--ac)}
+.dd hr{border:0;border-top:1px solid var(--bd);margin:4px 6px}
+
+/* Container Utama */
+.wrap{
+  max-width:1200px;
+  margin:0 auto;
+  padding:16px 24px 48px 72px;
+}
+@media(max-width:640px){
+  .wrap{padding:68px 14px 36px 14px}
+}
+
+.card{
+  background:var(--card);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--bd);
+  border-radius:18px;
+  padding:20px 24px;
+  box-shadow:var(--sh);
+}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.mt{margin-top:16px}
+
+h1,h2,h3{margin:0;letter-spacing:-.025em;color:var(--tx)}
+h1{font-size:1.75rem;font-weight:800;color:var(--ac)}
+h2{font-size:1.22rem;font-weight:700}
+h3{font-size:1.03rem;font-weight:700}
+
+button{
+  font:inherit;
+  font-weight:600;
+  font-size:.88rem;
+  border:0;
+  border-radius:11px;
+  padding:9px 16px;
+  cursor:pointer;
+  background:var(--ac);
+  color:#fff;
+  transition:.16s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+button:hover{background:var(--acd);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.s{background:var(--ps);color:var(--ac)}
+button.s:hover{background:#DBEAFE}
+button.ghost{background:var(--card-solid);color:var(--ts);border:1px solid var(--bd)}
+button.ghost:hover{background:var(--soft);color:var(--tx);border-color:#CBD5E1}
+button.sm{padding:6px 11px;font-size:.8rem;border-radius:9px}
+
+input[type=text],input[type=password],input[type=number],select{
+  width:100%;
+  padding:10px 13px;
+  border:1px solid var(--bd);
+  border-radius:11px;
+  background:var(--soft);
+  color:var(--tx);
+  font:inherit;
+  font-size:.9rem;
+  transition:.15s;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--ac);
+  background:#fff;
+  box-shadow:0 0 0 3px var(--ac-soft);
+}
+label{
+  font-size:.8rem;
+  font-weight:600;
+  color:var(--ts);
+  display:block;
+  margin:10px 0 4px;
+}
+
+/* Tabel Modern */
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+table th{
+  padding:10px 12px;
+  text-align:left;
+  font-size:.74rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--ts);
+  border-bottom:1px solid var(--bd);
+  background:var(--soft);
+}
+table td{padding:11px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
+table tr:last-child td{border-bottom:0}
+table tbody tr:hover{background:rgba(239,246,255,.45)}
+
+/* Login */
+#login{max-width:410px;margin:6vh auto;text-align:center}
+#login .card{text-align:left;padding:28px;margin-top:16px}
+.msg{min-height:1.25em;font-size:.84rem;font-weight:600;margin:8px 0}
+.er{color:var(--er)}.ok{color:var(--ok)}
+
+/* Grid Bangun Ruang 3 Kolom (3 x 3 = 9) */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+
+.sh{
+  text-align:center;
+  padding:16px;
+  transition:.2s ease;
+  display:flex;
+  flex-direction:column;
+}
+.sh:hover{
+  transform:translateY(-3px);
+  border-color:#93C5FD;
+  box-shadow:var(--sh-lg);
+}
+.sh canvas{
+  width:100%;
+  height:140px;
+  background:var(--soft);
+  border:1px solid #EDF2F7;
+  border-radius:12px;
+  margin-bottom:12px;
+}
+.sh p{margin:4px 0 14px;color:var(--ts);font-size:.83rem;flex:1}
+
+.note{
+  background:var(--ps);
+  color:#1E3A8A;
+  border-left:3.5px solid var(--ac);
+  border-radius:10px;
+  padding:10px 14px;
+  font-size:.85rem;
+  margin-top:12px;
+}
+
+/* Split Eksplorasi */
+.split{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:16px;
+  margin-top:16px;
+}
+@media(max-width:920px){.split{grid-template-columns:1fr}}
+
+#cv{
+  width:100%;
+  height:400px;
+  background:var(--soft);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  touch-action:none;
+  cursor:grab;
+}
+#cv:active{cursor:grabbing}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--ac);cursor:pointer}
+
+.stat{
+  flex:1;
+  background:var(--ps);
+  border:1px solid #DBEAFE;
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+}
+.stat small{display:block;color:var(--ts);font-weight:600;font-size:.76rem}
+.stat b{color:var(--ac);font-size:1.1rem;font-weight:800}
+
+#res{max-height:420px;overflow:auto;margin-top:12px;padding-right:6px}
+.it{padding:10px 0;border-bottom:1px solid var(--bd)}
+.it:last-child{border-bottom:0}
+.it h4{margin:0 0 4px;color:var(--tx);font-size:.94rem}
+.it i{display:block;margin-left:8px;color:var(--ts);font-style:normal;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84rem}
+.it div{margin-left:16px;font-size:.86rem;color:var(--ts)}
+.it .r{color:var(--ok);font-weight:700;margin:4px 0 0 8px;font-size:.9rem}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  border-radius:99px;
+  font-size:.76rem;
+  font-weight:700;
+  background:var(--ps);
+  color:var(--ac);
+}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.wa{background:var(--wa-bg);color:var(--wa)}
+.badge.er{background:var(--er-bg);color:var(--er)}
+
+/* Halaman Materi */
+.mat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+  margin-top:12px;
+}
+.mat-box{
+  background:var(--soft);
+  border:1px solid var(--bd);
+  border-radius:14px;
+  padding:15px 16px;
+}
+.mat-box h4{margin:0 0 6px;color:var(--ac);font-size:.96rem}
+.mat-box p{margin:0;font-size:.87rem;color:var(--tx)}
+.mat-list{margin:8px 0 0;padding-left:18px;font-size:.87rem;color:var(--tx)}
+.mat-list li{margin-bottom:5px}
+
+/* Review Soal & Kuis Cepat */
+.q-opt{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 14px;
+  border:1px solid var(--bd);
+  border-radius:11px;
+  background:var(--soft);
+  cursor:pointer;
+  font-weight:600;
+  font-size:.9rem;
+  transition:.15s;
+}
+.q-opt:hover{border-color:#93C5FD;background:var(--ps)}
+.q-opt.benar{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.q-opt.salah{border-color:var(--er);background:var(--er-bg);color:var(--er)}
+
+.rev-item{
+  padding:12px 14px;
+  border:1px solid var(--bd);
+  border-radius:12px;
+  background:var(--soft);
+  margin-top:10px;
+}
+.rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div id="nav-root"></div>
+<div class="wrap" id="app"></div>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,setDoc,getDoc,getDocs,collection,updateDoc,increment,arrayUnion}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-// ====== ISI DENGAN KONFIGURASI FIREBASE ANDA (Project settings > Your apps > Web app) ======
-const firebaseConfig={apiKey:"AIzaSyD6MCzNJ24uFUgTymbIHaNU3CJUhUwCBB0",authDomain:"geobox-1dda7.firebaseapp.com",projectId:"geobox-1dda7"};
-const showErr=(j,t)=>{document.getElementById('app').innerHTML='<div class="card" style="max-width:600px;margin:8vh auto"><h2>'+j+'</h2><p>'+t+'</p></div>'};
-if(Object.values(firebaseConfig).some(v=>/ISI/.test(v))){showErr('Konfigurasi Firebase belum diisi','Buka berkas ini, cari <b>firebaseConfig</b>, lalu ganti semua nilai yang bertulisan <b>ISI</b> dengan nilai dari Firebase (Project settings → Your apps → SDK setup and configuration). Simpan, unggah ulang ke GitHub, lalu tekan Ctrl+F5.');throw new Error('firebaseConfig belum diisi')}
-let fbApp,auth,db;try{fbApp=initializeApp(firebaseConfig);auth=getAuth(fbApp);db=getFirestore(fbApp)}catch(e){showErr('Gagal memulai Firebase','Periksa nilai firebaseConfig (apiKey, authDomain, projectId, appId). Pesan: '+e.message);throw e}
-const em=u=>u.toLowerCase()+'@geobox.app',errT=x=>({'auth/invalid-credential':'Username atau password salah.','auth/user-not-found':'Username atau password salah.','auth/wrong-password':'Username atau password salah.','auth/email-already-in-use':'Username sudah dipakai. Pilih username lain.','auth/weak-password':'Password minimal 6 karakter.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Tidak ada koneksi internet.'}[x.code]||'Terjadi kesalahan: '+(x.code||x.message));
-let busy=false,want=null,pm='';
-const $=s=>document.querySelector(s),PI=Math.PI,AC='#2F80ED';
+import{getFirestore,doc,setDoc,getDoc,getDocs,collection,updateDoc,arrayUnion}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyD6MCzNJ24uFUgTymbIHaNU3CJUhUwCBB0",
+  authDomain:"geobox-1dda7.firebaseapp.com",
+  projectId:"geobox-1dda7"
+};
+
+const showErr=(j,t)=>{document.getElementById('app').innerHTML='<div class="card" style="max-width:540px;margin:8vh auto"><h2>'+j+'</h2><p style="color:var(--ts)">'+t+'</p></div>'};
+let fbApp,auth,db;
+try{fbApp=initializeApp(firebaseConfig);auth=getAuth(fbApp);db=getFirestore(fbApp)}
+catch(e){showErr('Gagal memulai Firebase','Periksa konfigurasi Firebase: '+e.message);throw e}
+
+const em=u=>u.toLowerCase()+'@geobox.app',
+errT=x=>({'auth/invalid-credential':'Username atau password salah.','auth/user-not-found':'Username atau password salah.','auth/wrong-password':'Username atau password salah.','auth/email-already-in-use':'Username sudah digunakan.','auth/weak-password':'Password minimal 6 karakter.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Koneksi internet terputus.'}[x.code]||'Kesalahan: '+(x.code||x.message));
+
+let busy=false,want=null,pm='',activePage='menu';
+const $=s=>document.querySelector(s),PI=Math.PI;
 const fmt=(x,n=3)=>{if(x!==0&&(Math.abs(x)>=1e10||Math.abs(x)<1e-4))return x.toExponential(4).replace('.',',');let s=x.toFixed(n).replace(/\.?0+$/,'');return(s===''||s==='-0'?'0':s).replace('.',',')};
 const f=fmt;
-/* ===== Mesin geometri: lipat jaring-jaring dengan engsel ===== */
+
+/* ===== Mesin Geometri 3D & Jaring-Jaring ===== */
 function rot(p,h,k,c,s){const vx=p[0]-h[0],vy=p[1]-h[1],vz=p[2]-h[2],d=(k[0]*vx+k[1]*vy+k[2]*vz)*(1-c);
 return[h[0]+vx*c+(k[1]*vz-k[2]*vy)*s+k[0]*d,h[1]+vy*c+(k[2]*vx-k[0]*vz)*s+k[1]*d,h[2]+vz*c+(k[0]*vy-k[1]*vx)*s+k[2]*d]}
 function newell(P){let a=0,b=0,c=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];a+=(p[1]-q[1])*(p[2]+q[2]);b+=(p[2]-q[2])*(p[0]+q[0]);c+=(p[0]-q[0])*(p[1]+q[1])});return[a,b,c]}
 function shade(h,k){const n=parseInt(h.slice(1),16);return`rgb(${Math.min(255,(n>>16&255)*k|0)},${Math.min(255,(n>>8&255)*k|0)},${Math.min(255,(n&255)*k|0)})`}
-// pts datar; parent=indeks induk; hg=[[x1,y1],[x2,y2]] engsel; ang=sudut lipat; mo=titik 3D tertutup (bola)
 function F(pts,col,label,parent,hg,ang,mo,edge=true){const o={pts,col,label,parent,ang:ang||0,mo,edge,h:null,k:null};
 if(hg){const[[x1,y1],[x2,y2]]=hg;let dx=x2-x1,dy=y2-y1;const l=Math.hypot(dx,dy);dx/=l;dy/=l;
 const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length-x1,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length-y1,al=cx*dx+cy*dy;
 let px=cx-al*dx,py=cy-al*dy;const pl=Math.hypot(px,py);px/=pl;py/=pl;const sg=(dx*py-dy*px)>0?1:-1;o.h=[x1,y1,0];o.k=[sg*dx,sg*dy,0]}return o}
 class Model{constructor(fs,base){this.fs=fs;const xs=fs.flatMap(a=>a.pts.map(p=>p[0])),ys=fs.flatMap(a=>a.pts.map(p=>p[1]));
-this.nw=Math.max(Math.max(...xs)-Math.min(...xs),1e-9)*1.1;this.nh=Math.max(Math.max(...ys)-Math.min(...ys),1e-9)*1.1;
+this.nw=Math.max(Math.max(...xs)-Math.min(...xs),1e-9)*1.12;this.nh=Math.max(Math.max(...ys)-Math.min(...ys),1e-9)*1.12;
 this.ch=fs.map((_,i)=>{const c=[];for(let g=i;g!=null;g=fs[g].parent)if(fs[g].h)c.push(g);return c});this.ua=null;this.uang=0;
 if(base!=null){const sv=this.raw(0),b=sv[base];let n=newell(b);const l=Math.hypot(...n);n=n.map(v=>v/l);const al=sv.flat(),
 mc=[0,1,2].map(i=>al.reduce((a,p)=>a+p[i],0)/al.length),fc=[0,1,2].map(i=>b.reduce((a,p)=>a+p[i],0)/b.length);
@@ -58,168 +391,759 @@ raw(op){const k=1-op,cs=this.fs.map(a=>[Math.cos(a.ang*k),Math.sin(a.ang*k)]);
 return this.fs.map((a,i)=>{if(a.mo)return a.mo.map((m,j)=>[m[0]*k+a.pts[j][0]*op,m[1]*k+a.pts[j][1]*op,m[2]*k]);
 let P=a.pts.map(p=>[p[0],p[1],0]);for(const g of this.ch[i]){const q=this.fs[g];P=P.map(p=>rot(p,q.h,q.k,cs[g][0],cs[g][1]))}return P})}
 solve(op){let r=this.raw(op);if(this.ua&&op<1){const a=this.uang*(1-op),c=Math.cos(a),s=Math.sin(a);r=r.map(P=>P.map(p=>rot(p,[0,0,0],this.ua,c,s)))}return r}}
-/* ===== Pembangun bangun ruang ===== */
-const CA='#9CC7FF',CT='#BFE9F5',CS=['#E3F0FF','#D5E4FF','#EAF4FF','#CFDFF8'],H=PI/2;
-const box=(p,l,t)=>new Model([F([[0,0],[p,0],[p,l],[0,l]],CA,'Alas'),F([[0,-t],[p,-t],[p,0],[0,0]],CS[0],'Sisi depan',0,[[0,0],[p,0]],H),
-F([[0,l],[p,l],[p,l+t],[0,l+t]],CS[1],'Sisi belakang',0,[[0,l],[p,l]],H),F([[-t,0],[0,0],[0,l],[-t,l]],CS[2],'Sisi kiri',0,[[0,0],[0,l]],H),
-F([[p,0],[p+t,0],[p+t,l],[p,l]],CS[3],'Sisi kanan',0,[[p,0],[p,l]],H),F([[0,l+t],[p,l+t],[p,2*l+t],[0,2*l+t]],CT,'Tutup',2,[[0,l+t],[p,l+t]],H)],0);
+
+/* ===== 9 Bangun Ruang Sisi Datar ===== */
+const CA='#93C5FD',CT='#BAE6FD',CS=['#EFF6FF','#DBEAFE','#E0F2FE','#BFDBFE','#CBD5E1','#E2E8F0'],H=PI/2;
 const poly=(cx,cy,R,n,s)=>Array.from({length:n},(_,j)=>[cx+R*Math.cos(s+j*2*PI/n),cy+R*Math.sin(s+j*2*PI/n)]);
-function limas({p,l,t}){const a=Math.hypot(t,l/2),b=Math.hypot(t,p/2),A=PI-Math.atan2(t,l/2),B=PI-Math.atan2(t,p/2);
-return new Model([F([[0,0],[p,0],[p,l],[0,l]],CA,'Alas'),F([[0,0],[p,0],[p/2,-a]],CS[0],'Sisi tegak',0,[[0,0],[p,0]],A),
-F([[0,l],[p,l],[p/2,l+a]],CS[1],'Sisi tegak',0,[[0,l],[p,l]],A),F([[0,0],[0,l],[-b,l/2]],CS[2],'Sisi tegak',0,[[0,0],[0,l]],B),
-F([[p,0],[p,l],[p+b,l/2]],CS[3],'Sisi tegak',0,[[p,0],[p,l]],B)],0)}
-function prisma({a,ta,t}){const A=[0,0],B=[a,0],C=[a/2,ta],cn=[a/2,ta/3];
-const on=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);let n=[dy/l,-dx/l];if(((u[0]+v[0])/2-cn[0])*n[0]+((u[1]+v[1])/2-cn[1])*n[1]<0)n=[-n[0],-n[1]];return n};
-const rc=(u,v)=>{const n=on(u,v);return[u,v,[v[0]+n[0]*t,v[1]+n[1]*t],[u[0]+n[0]*t,u[1]+n[1]*t]]};
-return new Model([F([A,B,C],CA,'Alas'),F([[0,-t],[a,-t],[a,0],[0,0]],CS[0],'Sisi tegak',0,[A,B],H),F(rc(A,C),CS[1],'Sisi tegak',0,[A,C],H),
-F(rc(B,C),CS[2],'Sisi tegak',0,[B,C],H),F([[0,-t],[a,-t],[a/2,-t-ta]],CT,'Tutup',1,[[0,-t],[a,-t]],H)],0)}
-function tabung({r,t}){const N=48,w=2*PI*r/N,R=w/(2*Math.sin(PI/N)),ap=R*Math.cos(PI/N),k=N/2,x0=-N*w/2,fs=[];
-for(let i=0;i<N;i++){const a=x0+i*w,b=a+w,P=[[a,0],[b,0],[b,t],[a,t]];
-fs.push(i==k?F(P,CS[0],'Selimut',null,null,0,null,false):i>k?F(P,CS[0],'',i-1,[[a,0],[a,t]],2*PI/N,null,false):F(P,CS[0],'',i+1,[[b,0],[b,t]],2*PI/N,null,false))}
-const a=x0+k*w,b=a+w,xc=(a+b)/2,s=PI/2-PI/N;
-fs.push(F(poly(xc,-ap,R,N,s),CA,'Alas',k,[[a,0],[b,0]],H));fs.push(F(poly(xc,t+ap,R,N,s),CT,'Tutup',k,[[a,t],[b,t]],H));return new Model(fs,N)}
-function kerucut({r,t}){const N=48,s=Math.hypot(r,t),w=2*r*Math.sin(PI/N),th=2*Math.asin(Math.min(1,w/(2*s))),A=[0,0,t];
-const Bp=[0,1,2].map(i=>[r*Math.cos(2*PI*i/N),r*Math.sin(2*PI*i/N),0]),sb=(p,q)=>p.map((v,i)=>v-q[i]);
-const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n1=cr(sb(Bp[0],A),sb(Bp[1],A)),n2=cr(sb(Bp[1],A),sb(Bp[2],A));
-const psi=Math.acos(Math.max(-1,Math.min(1,n1.reduce((a,v,i)=>a+v*n2[i],0)/(Math.hypot(...n1)*Math.hypot(...n2)))));
-const k=N/2,a0=-PI/2-(k+.5)*th,P=Array.from({length:N+1},(_,i)=>[s*Math.cos(a0+i*th),s*Math.sin(a0+i*th)]),fs=[];
-for(let i=0;i<N;i++){const T=[[0,0],P[i],P[i+1]];fs.push(i==k?F(T,CS[0],'Selimut',null,null,0,null,false):i>k?F(T,CS[0],'',i-1,[[0,0],P[i]],psi,null,false):F(T,CS[0],'',i+1,[[0,0],P[i+1]],psi,null,false))}
-const M=[(P[k][0]+P[k+1][0])/2,(P[k][1]+P[k+1][1])/2],ml=Math.hypot(...M),ap=r*Math.cos(PI/N),C=[M[0]+M[0]/ml*ap,M[1]+M[1]/ml*ap],
-g0=Math.atan2(P[k][1]-C[1],P[k][0]-C[0]);let st=2*PI/N;
-if(Math.hypot(C[0]+r*Math.cos(g0+st)-P[k+1][0],C[1]+r*Math.sin(g0+st)-P[k+1][1])>1e-6*s)st=-st;
-fs.push(F(Array.from({length:N},(_,j)=>[C[0]+r*Math.cos(g0+j*st),C[1]+r*Math.sin(g0+j*st)]),CA,'Alas',k,[P[k],P[k+1]],PI-Math.atan2(t,ap)));return new Model(fs,N)}
-function bola({r}){const n=12,K=10,dl=2*PI/n,fs=[];
-for(let g=0;g<n;g++){const la=g*dl,lb=la+dl,lc=la+dl/2,xc=(g-(n-1)/2)*dl*r;
-for(let j=0;j<K;j++){const p0=-PI/2+PI*j/K,p1=-PI/2+PI*(j+1)/K,c=[[la,p0],[lb,p0],[lb,p1],[la,p1]];
-fs.push(F(c.map(([lo,ph])=>[xc+r*(lo-lc)*Math.cos(ph),r*ph]),g%2?CS[3]:CS[0],g==n/2&&j==K/2?'Kulit bola':'',null,null,0,
-c.map(([lo,ph])=>[r*Math.cos(ph)*Math.cos(lo),r*Math.cos(ph)*Math.sin(lo),r*Math.sin(ph)]),false))}}return new Model(fs,null)}
-/* ===== Rumus & substitusi ===== */
+
+const box=(p,l,t)=>new Model([
+  F([[0,0],[p,0],[p,l],[0,l]],CA,'Alas'),
+  F([[0,-t],[p,-t],[p,0],[0,0]],CS[0],'Depan',0,[[0,0],[p,0]],H),
+  F([[0,l],[p,l],[p,l+t],[0,l+t]],CS[1],'Belakang',0,[[0,l],[p,l]],H),
+  F([[-t,0],[0,0],[0,l],[-t,l]],CS[2],'Kiri',0,[[0,0],[0,l]],H),
+  F([[p,0],[p+t,0],[p+t,l],[p,l]],CS[3],'Kanan',0,[[p,0],[p,l]],H),
+  F([[0,l+t],[p,l+t],[p,2*l+t],[0,2*l+t]],CT,'Tutup',2,[[0,l+t],[p,l+t]],H)
+],0);
+
+function prismaSegitiga({a,ta,t}){
+  const A=[0,0],B=[a,0],C=[a/2,ta],cn=[a/2,ta/3];
+  const on=(u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);let n=[dy/l,-dx/l];if(((u[0]+v[0])/2-cn[0])*n[0]+((u[1]+v[1])/2-cn[1])*n[1]<0)n=[-n[0],-n[1]];return n};
+  const rc=(u,v)=>{const n=on(u,v);return[u,v,[v[0]+n[0]*t,v[1]+n[1]*t],[u[0]+n[0]*t,u[1]+n[1]*t]]};
+  return new Model([
+    F([A,B,C],CA,'Alas'),
+    F([[0,-t],[a,-t],[a,0],[0,0]],CS[0],'Sisi tegak',0,[A,B],H),
+    F(rc(A,C),CS[1],'Sisi tegak',0,[A,C],H),
+    F(rc(B,C),CS[2],'Sisi tegak',0,[B,C],H),
+    F([[0,-t],[a,-t],[a/2,-t-ta]],CT,'Tutup',1,[[0,-t],[a,-t]],H)
+  ],0);
+}
+
+function prismaReg(n,{s,t}){
+  const R=s/(2*Math.sin(PI/n));
+  const V=poly(0,0,R,n,-PI/2+PI/n);
+  const fs=[F(V,CA,'Alas')];
+  for(let i=0;i<n;i++){
+    const u=V[i],v=V[(i+1)%n];
+    const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);
+    let nx=dy/l,ny=-dx/l;
+    if(((u[0]+v[0])/2)*nx+((u[1]+v[1])/2)*ny<0){nx=-nx;ny=-ny;}
+    const P=[u,v,[v[0]+nx*t,v[1]+ny*t],[u[0]+nx*t,u[1]+ny*t]];
+    fs.push(F(P,CS[i%CS.length],'Sisi tegak',0,[u,v],H));
+  }
+  const u0=V[0],v0=V[1];
+  const dx=v0[0]-u0[0],dy=v0[1]-u0[1],l=Math.hypot(dx,dy);
+  let nx=dy/l,ny=-dx/l;
+  if(((u0[0]+v0[0])/2)*nx+((u0[1]+v0[1])/2)*ny<0){nx=-nx;ny=-ny;}
+  const h1=[u0[0]+nx*t,u0[1]+ny*t],h2=[v0[0]+nx*t,v0[1]+ny*t];
+  const ux=(h2[0]-h1[0])/l,uy=(h2[1]-h1[1])/l;
+  const Vref=V.map(p=>{
+    const vx=p[0]-h1[0],vy=p[1]-h1[1];
+    const dot=vx*ux+vy*uy;
+    const px=h1[0]+dot*ux,py=h1[1]+dot*uy;
+    return [2*px-p[0],2*py-p[1]];
+  });
+  fs.push(F(Vref,CT,'Tutup',1,[h1,h2],H));
+  return new Model(fs,0);
+}
+
+function limasSegitiga({s,t}){
+  const R=s/Math.sqrt(3);
+  const ap=s/(2*Math.sqrt(3));
+  const V=poly(0,0,R,3,-PI/2+PI/3);
+  const ts=Math.hypot(t,ap);
+  const ang=PI-Math.atan2(t,ap);
+  const fs=[F(V,CA,'Alas')];
+  for(let i=0;i<3;i++){
+    const u=V[i],v=V[(i+1)%3];
+    const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);
+    let nx=dy/l,ny=-dx/l;
+    if(((u[0]+v[0])/2)*nx+((u[1]+v[1])/2)*ny<0){nx=-nx;ny=-ny;}
+    const mx=(u[0]+v[0])/2+nx*ts,my=(u[1]+v[1])/2+ny*ts;
+    fs.push(F([u,v,[mx,my]],CS[i],'Sisi tegak',0,[u,v],ang));
+  }
+  return new Model(fs,0);
+}
+
+function limasSegiempat({p,l,t}){
+  const a=Math.hypot(t,l/2),b=Math.hypot(t,p/2),A=PI-Math.atan2(t,l/2),B=PI-Math.atan2(t,p/2);
+  return new Model([
+    F([[0,0],[p,0],[p,l],[0,l]],CA,'Alas'),
+    F([[0,0],[p,0],[p/2,-a]],CS[0],'Sisi tegak',0,[[0,0],[p,0]],A),
+    F([[0,l],[p,l],[p/2,l+a]],CS[1],'Sisi tegak',0,[[0,l],[p,l]],A),
+    F([[0,0],[0,l],[-b,l/2]],CS[2],'Sisi tegak',0,[[0,0],[0,l]],B),
+    F([[p,0],[p,l],[p+b,l/2]],CS[3],'Sisi tegak',0,[[p,0],[p,l]],B)
+  ],0);
+}
+
+function limasReg(n,{s,t}){
+  const R=s/(2*Math.sin(PI/n));
+  const ap=R*Math.cos(PI/n);
+  const V=poly(0,0,R,n,-PI/2+PI/n);
+  const ts=Math.hypot(t,ap);
+  const ang=PI-Math.atan2(t,ap);
+  const fs=[F(V,CA,'Alas')];
+  for(let i=0;i<n;i++){
+    const u=V[i],v=V[(i+1)%n];
+    const dx=v[0]-u[0],dy=v[1]-u[1],l=Math.hypot(dx,dy);
+    let nx=dy/l,ny=-dx/l;
+    if(((u[0]+v[0])/2)*nx+((u[1]+v[1])/2)*ny<0){nx=-nx;ny=-ny;}
+    const mx=(u[0]+v[0])/2+nx*ts,my=(u[1]+v[1])/2+ny*ts;
+    fs.push(F([u,v,[mx,my]],CS[i%CS.length],'Sisi tegak',0,[u,v],ang));
+  }
+  return new Model(fs,0);
+}
+
+/* ===== Rumus & Properti Geometri 9 Bangun Ruang Sisi Datar ===== */
 const I=(t,fm,st,v,u)=>({t,fm,st,v,u}),U1='satuan',U2='satuan²',U3='satuan³';
 const calc={
-kubus({s}){const S=f(s);return{lp:6*s*s,v:s**3,it:[I('Luas Permukaan (LP)','LP = 6 × s²',[`= 6 × ${S}²`,`= 6 × ${f(s*s)}`],6*s*s,U2),I('Volume (V)','V = s³',[`= ${S}³`],s**3,U3),
-I('Luas Alas','L = s²',[`= ${S}²`],s*s,U2),I('Keliling Alas','K = 4 × s',[`= 4 × ${S}`],4*s,U1),I('Panjang Rusuk Total','R = 12 × s',[`= 12 × ${S}`],12*s,U1),
-I('Diagonal Sisi','d = s × √2',[`= ${S} × √2`],s*Math.SQRT2,U1),I('Diagonal Ruang','D = s × √3',[`= ${S} × √3`],s*Math.sqrt(3),U1)]}},
-balok({p,l,t}){const lp=2*(p*l+p*t+l*t);return{lp,v:p*l*t,it:[I('Luas Permukaan (LP)','LP = 2 × (p×l + p×t + l×t)',[`= 2 × (${f(p)}×${f(l)} + ${f(p)}×${f(t)} + ${f(l)}×${f(t)})`,`= 2 × ${f(p*l+p*t+l*t)}`],lp,U2),
-I('Volume (V)','V = p × l × t',[`= ${f(p)} × ${f(l)} × ${f(t)}`],p*l*t,U3),I('Luas Alas','L = p × l',[`= ${f(p)} × ${f(l)}`],p*l,U2),I('Keliling Alas','K = 2 × (p + l)',[`= 2 × (${f(p)} + ${f(l)})`],2*(p+l),U1),
-I('Panjang Rusuk Total','R = 4 × (p + l + t)',[`= 4 × (${f(p)} + ${f(l)} + ${f(t)})`],4*(p+l+t),U1),I('Diagonal Ruang','D = √(p² + l² + t²)',[`= √(${f(p*p)} + ${f(l*l)} + ${f(t*t)})`],Math.sqrt(p*p+l*l+t*t),U1)]}},
-limas({p,l,t}){const a=Math.hypot(t,l/2),b=Math.hypot(t,p/2),lp=p*l+p*a+l*b,e=Math.sqrt(t*t+p*p/4+l*l/4);return{lp,v:p*l*t/3,it:[
-I('Tinggi segitiga sisi depan/belakang (ts₁)','ts₁ = √(t² + (l/2)²)',[`= √(${f(t*t)} + ${f(l*l/4)})`],a,U1),I('Tinggi segitiga sisi kiri/kanan (ts₂)','ts₂ = √(t² + (p/2)²)',[`= √(${f(t*t)} + ${f(p*p/4)})`],b,U1),
-I('Luas Permukaan (LP)','LP = p×l + (2 × ½ × p × ts₁) + (2 × ½ × l × ts₂)',[`= ${f(p*l)} + ${f(p*a)} + ${f(l*b)}`],lp,U2),I('Volume (V)','V = ⅓ × p × l × t',[`= ⅓ × ${f(p*l*t)}`],p*l*t/3,U3),
-I('Luas Alas','L = p × l',[`= ${f(p)} × ${f(l)}`],p*l,U2),I('Rusuk Tegak','e = √(t² + (p/2)² + (l/2)²)',[`= √(${f(t*t)} + ${f(p*p/4)} + ${f(l*l/4)})`],e,U1),
-I('Panjang Rusuk Total','R = 2×(p + l) + 4×e',[`= 2×(${f(p)} + ${f(l)}) + 4×${f(e)}`],2*(p+l)+4*e,U1)]}},
-prisma({a,ta,t}){const s=Math.hypot(a/2,ta),la=a*ta/2,ka=a+2*s,lp=2*la+ka*t;return{lp,v:la*t,it:[I('Sisi miring segitiga alas (s)','s = √((a/2)² + ta²)',[`= √(${f(a*a/4)} + ${f(ta*ta)})`],s,U1),
-I('Luas Alas (segitiga)','La = ½ × a × ta',[`= ½ × ${f(a)} × ${f(ta)}`],la,U2),I('Keliling Alas','Ka = a + 2×s',[`= ${f(a)} + 2 × ${f(s)}`],ka,U1),I('Luas Selimut','Ls = Ka × t',[`= ${f(ka)} × ${f(t)}`],ka*t,U2),
-I('Luas Permukaan (LP)','LP = (2 × La) + (Ka × t)',[`= ${f(2*la)} + ${f(ka*t)}`],lp,U2),I('Volume (V)','V = La × t',[`= ${f(la)} × ${f(t)}`],la*t,U3),I('Panjang Rusuk Total','R = 2×Ka + 3×t',[`= 2×${f(ka)} + 3×${f(t)}`],2*ka+3*t,U1)]}},
-tabung({r,t}){const R=f(r),T=f(t),lp=2*PI*r*(r+t);return{lp,v:PI*r*r*t,it:[I('Luas Alas','La = π × r²',[`= π × ${R}²`,`= ${f(r*r)} × π`],PI*r*r,U2),I('Keliling Alas','K = 2 × π × r',[`= 2 × π × ${R}`],2*PI*r,U1),
-I('Luas Selimut','Ls = 2 × π × r × t',[`= 2 × π × ${R} × ${T}`,`= ${f(2*r*t)} × π`],2*PI*r*t,U2),I('Luas Permukaan (LP)','LP = 2 × π × r × (r + t)',[`= 2 × π × ${R} × ${f(r+t)}`,`= ${f(2*r*(r+t))} × π`],lp,U2),
-I('Volume (V)','V = π × r² × t',[`= π × ${R}² × ${T}`,`= ${f(r*r*t)} × π`],PI*r*r*t,U3)]}},
-kerucut({r,t}){const s=Math.hypot(r,t),R=f(r),lp=PI*r*(r+s);return{lp,v:PI*r*r*t/3,it:[I('Garis Pelukis (s)','s = √(r² + t²)',[`= √(${f(r*r)} + ${f(t*t)})`],s,U1),I('Luas Alas','La = π × r²',[`= π × ${R}²`],PI*r*r,U2),
-I('Keliling Alas','K = 2 × π × r',[`= 2 × π × ${R}`],2*PI*r,U1),I('Luas Selimut','Ls = π × r × s',[`= π × ${R} × ${f(s)}`],PI*r*s,U2),I('Luas Permukaan (LP)','LP = π × r × (r + s)',[`= π × ${R} × ${f(r+s)}`,`= ${f(r*(r+s))} × π`],lp,U2),
-I('Volume (V)','V = ⅓ × π × r² × t',[`= ⅓ × π × ${R}² × ${f(t)}`],PI*r*r*t/3,U3)]}},
-bola({r}){const R=f(r);return{lp:4*PI*r*r,v:4/3*PI*r**3,it:[I('Luas Permukaan (LP)','LP = 4 × π × r²',[`= 4 × π × ${R}²`,`= ${f(4*r*r)} × π`],4*PI*r*r,U2),I('Volume (V)','V = ⁴⁄₃ × π × r³',[`= ⁴⁄₃ × π × ${R}³`],4/3*PI*r**3,U3),
-I('Diameter','d = 2 × r',[`= 2 × ${R}`],2*r,U1),I('Luas Lingkaran Besar','L = π × r²',[`= π × ${R}²`],PI*r*r,U2),I('Keliling Lingkaran Besar','K = 2 × π × r',[`= 2 × π × ${R}`],2*PI*r,U1)]}}};
+  kubus({s}){
+    const S=f(s);
+    return{lp:6*s*s,v:s**3,sisi:6,rusuk:12,ts:8,it:[
+      I('Luas Permukaan','LP = 6 × s²',[`= 6 × ${S}²`],6*s*s,U2),
+      I('Volume','V = s³',[`= ${S}³`],s**3,U3),
+      I('Luas Alas','L = s²',[`= ${S}²`],s*s,U2),
+      I('Keliling Alas','K = 4 × s',[`= 4 × ${S}`],4*s,U1),
+      I('Total Rusuk','R = 12 × s',[`= 12 × ${S}`],12*s,U1),
+      I('Diagonal Sisi','d = s√2',[`= ${S}√2`],s*Math.SQRT2,U1),
+      I('Diagonal Ruang','D = s√3',[`= ${S}√3`],s*Math.sqrt(3),U1)
+    ]};
+  },
+  balok({p,l,t}){
+    const lp=2*(p*l+p*t+l*t);
+    return{lp,v:p*l*t,sisi:6,rusuk:12,ts:8,it:[
+      I('Luas Permukaan','LP = 2(pl + pt + lt)',[`= 2(${f(p*l)} + ${f(p*t)} + ${f(l*t)})`],lp,U2),
+      I('Volume','V = p × l × t',[`= ${f(p)} × ${f(l)} × ${f(t)}`],p*l*t,U3),
+      I('Luas Alas','L = p × l',[`= ${f(p)} × ${f(l)}`],p*l,U2),
+      I('Keliling Alas','K = 2(p + l)',[`= 2(${f(p)} + ${f(l)})`],2*(p+l),U1),
+      I('Total Rusuk','R = 4(p + l + t)',[`= 4(${f(p)} + ${f(l)} + ${f(t)})`],4*(p+l+t),U1),
+      I('Diagonal Ruang','D = √(p² + l² + t²)',[`= √(${f(p*p+l*l+t*t)})`],Math.sqrt(p*p+l*l+t*t),U1)
+    ]};
+  },
+  prisma3({a,ta,t}){
+    const s=Math.hypot(a/2,ta),la=a*ta/2,ka=a+2*s,lp=2*la+ka*t;
+    return{lp,v:la*t,sisi:5,rusuk:9,ts:6,it:[
+      I('Sisi Miring Alas (s)','s = √((a/2)² + ta²)',[`= √(${f(a*a/4)} + ${f(ta*ta)})`],s,U1),
+      I('Luas Alas','La = ½ × a × ta',[`= ½ × ${f(a)} × ${f(ta)}`],la,U2),
+      I('Keliling Alas','Ka = a + 2s',[`= ${f(a)} + 2(${f(s)})`],ka,U1),
+      I('Luas Permukaan','LP = 2La + (Ka × t)',[`= ${f(2*la)} + ${f(ka*t)}`],lp,U2),
+      I('Volume','V = La × t',[`= ${f(la)} × ${f(t)}`],la*t,U3)
+    ]};
+  },
+  prisma5({s,t}){
+    const ap=s/(2*Math.tan(PI/5)),ka=5*s,la=0.5*ka*ap,lp=2*la+ka*t;
+    return{lp,v:la*t,sisi:7,rusuk:15,ts:10,it:[
+      I('Apotema Alas (a)','a = s / (2 tan 36°)',[`= ${f(s)} / ${f(2*Math.tan(PI/5))}`],ap,U1),
+      I('Keliling Alas','Ka = 5 × s',[`= 5 × ${f(s)}`],ka,U1),
+      I('Luas Alas','La = ½ × Ka × a',[`= ½ × ${f(ka)} × ${f(ap)}`],la,U2),
+      I('Luas Permukaan','LP = 2La + (Ka × t)',[`= ${f(2*la)} + ${f(ka*t)}`],lp,U2),
+      I('Volume','V = La × t',[`= ${f(la)} × ${f(t)}`],la*t,U3)
+    ]};
+  },
+  prisma6({s,t}){
+    const ap=s*Math.sqrt(3)/2,ka=6*s,la=1.5*Math.sqrt(3)*s*s,lp=2*la+ka*t;
+    return{lp,v:la*t,sisi:8,rusuk:18,ts:12,it:[
+      I('Apotema Alas (a)','a = ½s√3',[`= ½ × ${f(s)} × √3`],ap,U1),
+      I('Keliling Alas','Ka = 6 × s',[`= 6 × ${f(s)}`],ka,U1),
+      I('Luas Alas','La = ³⁄₂s²√3',[`= 1,5 × ${f(s*s)} × √3`],la,U2),
+      I('Luas Permukaan','LP = 2La + (Ka × t)',[`= ${f(2*la)} + ${f(ka*t)}`],lp,U2),
+      I('Volume','V = La × t',[`= ${f(la)} × ${f(t)}`],la*t,U3)
+    ]};
+  },
+  limas3({s,t}){
+    const la=(s*s*Math.sqrt(3))/4,ap=s/(2*Math.sqrt(3)),ts=Math.hypot(t,ap),ls=3*(0.5*s*ts),lp=la+ls;
+    return{lp,v:la*t/3,sisi:4,rusuk:6,ts:4,it:[
+      I('Apotema Alas (a)','a = s / (2√3)',[`= ${f(s)} / (2√3)`],ap,U1),
+      I('Tinggi Sisi Tegak (ts)','ts = √(t² + a²)',[`= √(${f(t*t)} + ${f(ap*ap)})`],ts,U1),
+      I('Luas Alas','La = ¼s²√3',[`= ¼ × ${f(s*s)} × √3`],la,U2),
+      I('Luas Permukaan','LP = La + 3(½ × s × ts)',[`= ${f(la)} + ${f(ls)}`],lp,U2),
+      I('Volume','V = ⅓ × La × t',[`= ⅓ × ${f(la)} × ${f(t)}`],la*t/3,U3)
+    ]};
+  },
+  limas4({p,l,t}){
+    const a=Math.hypot(t,l/2),b=Math.hypot(t,p/2),lp=p*l+p*a+l*b,e=Math.sqrt(t*t+p*p/4+l*l/4);
+    return{lp,v:p*l*t/3,sisi:5,rusuk:8,ts:5,it:[
+      I('Tinggi Segitiga 1 (ts₁)','ts₁ = √(t² + (l/2)²)',[`= √(${f(t*t)} + ${f(l*l/4)})`],a,U1),
+      I('Tinggi Segitiga 2 (ts₂)','ts₂ = √(t² + (p/2)²)',[`= √(${f(t*t)} + ${f(p*p/4)})`],b,U1),
+      I('Luas Permukaan','LP = (p×l) + (p×ts₁) + (l×ts₂)',[`= ${f(p*l)} + ${f(p*a)} + ${f(l*b)}`],lp,U2),
+      I('Volume','V = ⅓ × p × l × t',[`= ⅓ × ${f(p*l*t)}`],p*l*t/3,U3),
+      I('Rusuk Tegak','e = √(t² + (p/2)² + (l/2)²)',[`= √(${f(t*t+p*p/4+l*l/4)})`],e,U1)
+    ]};
+  },
+  limas5({s,t}){
+    const ap=s/(2*Math.tan(PI/5)),ka=5*s,la=0.5*ka*ap,ts=Math.hypot(t,ap),ls=5*(0.5*s*ts),lp=la+ls;
+    return{lp,v:la*t/3,sisi:6,rusuk:10,ts:6,it:[
+      I('Apotema Alas (a)','a = s / (2 tan 36°)',[`= ${f(s)} / ${f(2*Math.tan(PI/5))}`],ap,U1),
+      I('Tinggi Sisi Tegak (ts)','ts = √(t² + a²)',[`= √(${f(t*t)} + ${f(ap*ap)})`],ts,U1),
+      I('Luas Alas','La = ½ × 5s × a',[`= ½ × ${f(ka)} × ${f(ap)}`],la,U2),
+      I('Luas Permukaan','LP = La + 5(½ × s × ts)',[`= ${f(la)} + ${f(ls)}`],lp,U2),
+      I('Volume','V = ⅓ × La × t',[`= ⅓ × ${f(la)} × ${f(t)}`],la*t/3,U3)
+    ]};
+  },
+  limas6({s,t}){
+    const ap=s*Math.sqrt(3)/2,la=1.5*Math.sqrt(3)*s*s,ts=Math.hypot(t,ap),ls=6*(0.5*s*ts),lp=la+ls;
+    return{lp,v:la*t/3,sisi:7,rusuk:12,ts:7,it:[
+      I('Apotema Alas (a)','a = ½s√3',[`= ½ × ${f(s)} × √3`],ap,U1),
+      I('Tinggi Sisi Tegak (ts)','ts = √(t² + a²)',[`= √(${f(t*t)} + ${f(ap*ap)})`],ts,U1),
+      I('Luas Alas','La = ³⁄₂s²√3',[`= 1,5 × ${f(s*s)} × √3`],la,U2),
+      I('Luas Permukaan','LP = La + 6(½ × s × ts)',[`= ${f(la)} + ${f(ls)}`],lp,U2),
+      I('Volume','V = ⅓ × La × t',[`= ⅓ × ${f(la)} × ${f(t)}`],la*t/3,U3)
+    ]};
+  }
+};
+
+/* ===== Daftar 9 Bangun Ruang Sisi Datar (Susunan 3 x 3) ===== */
 const SH={
-kubus:{n:'Kubus',d:'6 sisi persegi yang sama besar',p:[['s','Panjang sisi (s)',5]],b:v=>box(v.s,v.s,v.s),note:'Catatan ramah: dalam percakapan sehari-hari kubus sering disebut “persegi”. Padahal persegi adalah bangun datar (2D), sedangkan kubus tersusun dari 6 persegi.'},
-balok:{n:'Balok',d:'3 pasang sisi persegi panjang',p:[['p','Panjang (p)',6],['l','Lebar (l)',4],['t','Tinggi (t)',3]],b:v=>box(v.p,v.l,v.t)},
-limas:{n:'Limas Segiempat',d:'Alas persegi panjang, 4 sisi segitiga',p:[['p','Panjang alas (p)',6],['l','Lebar alas (l)',4],['t','Tinggi limas (t)',5]],b:limas},
-prisma:{n:'Prisma Segitiga',d:'2 segitiga sejajar + 3 persegi panjang',p:[['a','Alas segitiga (a)',6],['ta','Tinggi segitiga (ta)',4],['t','Tinggi prisma (t)',8]],b:prisma},
-tabung:{n:'Tabung',d:'2 lingkaran + selimut lengkung',p:[['r','Jari-jari (r)',3],['t','Tinggi (t)',7]],b:tabung},
-kerucut:{n:'Kerucut',d:'Alas lingkaran + selimut juring',p:[['r','Jari-jari (r)',3],['t','Tinggi (t)',4]],b:kerucut},
-bola:{n:'Bola',d:'Semua titik berjarak sama dari pusat',p:[['r','Jari-jari (r)',4]],b:bola,note:'Bola tidak punya jaring-jaring datar yang tepat. Tampilan “kulit jeruk” hanya pendekatan agar permukaannya bisa dibentangkan.'}};
-/* ===== Penggambar kanvas ===== */
+  kubus:{n:'Kubus',d:'6 sisi persegi kongruen (6 sisi, 12 rusuk, 8 titik sudut)',p:[['s','Sisi (s)',5]],b:v=>box(v.s,v.s,v.s),note:'Semua rusuk kubus sama panjang dan setiap sisinya berbentuk persegi.'},
+  balok:{n:'Balok',d:'3 pasang sisi persegi panjang (6 sisi, 12 rusuk, 8 titik sudut)',p:[['p','Panjang (p)',6],['l','Lebar (l)',4],['t','Tinggi (t)',3]],b:v=>box(v.p,v.l,v.t)},
+  prisma3:{n:'Prisma Segitiga',d:'Alas & tutup segitiga kongruen (5 sisi, 9 rusuk, 6 titik sudut)',p:[['a','Alas segitiga (a)',6],['ta','Tinggi alas (ta)',4],['t','Tinggi prisma (t)',7]],b:prismaSegitiga},
+  prisma5:{n:'Prisma Segilima',d:'Alas & tutup segilima beraturan (7 sisi, 15 rusuk, 10 titik sudut)',p:[['s','Sisi alas (s)',4],['t','Tinggi prisma (t)',7]],b:v=>prismaReg(5,v),note:'Menggunakan segilima beraturan sehingga kelima sisi tegaknya kongruen.'},
+  prisma6:{n:'Prisma Segienam',d:'Alas & tutup segienam beraturan (8 sisi, 18 rusuk, 12 titik sudut)',p:[['s','Sisi alas (s)',4],['t','Tinggi prisma (t)',7]],b:v=>prismaReg(6,v),note:'Alas segienam beraturan terdiri dari 6 segitiga sama sisi kongruen.'},
+  limas3:{n:'Limas Segitiga',d:'Alas segitiga & 3 sisi tegak segitiga (4 sisi, 6 rusuk, 4 titik sudut)',p:[['s','Sisi alas (s)',6],['t','Tinggi limas (t)',5]],b:limasSegitiga,note:'Menggunakan alas segitiga sama sisi beraturan.'},
+  limas4:{n:'Limas Segiempat',d:'Alas segiempat & 4 sisi tegak segitiga (5 sisi, 8 rusuk, 5 titik sudut)',p:[['p','Panjang alas (p)',6],['l','Lebar alas (l)',4],['t','Tinggi limas (t)',5]],b:limasSegiempat},
+  limas5:{n:'Limas Segilima',d:'Alas segilima & 5 sisi tegak segitiga (6 sisi, 10 rusuk, 6 titik sudut)',p:[['s','Sisi alas (s)',4],['t','Tinggi limas (t)',6]],b:v=>limasReg(5,v)},
+  limas6:{n:'Limas Segienam',d:'Alas segienam & 6 sisi tegak segitiga (7 sisi, 12 rusuk, 7 titik sudut)',p:[['s','Sisi alas (s)',4],['t','Tinggi limas (t)',6]],b:v=>limasReg(6,v)}
+};
+
+/* ===== Kanvas 3D ===== */
 function draw(cv,m,st){const d=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return;cv.width=W*d;cv.height=Hh*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
 const op=st.op,sol=m.solve(op),all=sol.flat(),cen=[0,1,2].map(i=>(Math.min(...all.map(p=>p[i]))+Math.max(...all.map(p=>p[i])))/2);
 const yaw=-.62*(1-op)+st.yaw,pt=Math.max(.035,Math.min(PI/2,(28+60*op)*PI/180+st.pitch)),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt),sc=(st.pad||.85)*Math.min(W/m.nw,Hh/m.nh),L=[-.35,-.45,.82];
 const polys=m.fs.map((fc,i)=>{let dep=0;const wd=[],sr=sol[i].map(p=>{const a=p[0]-cen[0],b=p[1]-cen[1],c=p[2]-cen[2],x1=a*cy-b*sy,y1=a*sy+b*cy;wd.push([x1,y1,c]);dep+=-y1*cp+c*sp;return[W/2+x1*sc,Hh/2-(y1*sp+c*cp)*sc]});
-const n=newell(wd),l=Math.hypot(...n)||1;return{dep:dep/sr.length,fc,sr,k:.8+.2*Math.abs((n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/l)}}).sort((a,b)=>a.dep-b.dep);
-x.lineJoin='round';x.textAlign='center';x.font='bold 11px sans-serif';
+const n=newell(wd),l=Math.hypot(...n)||1;return{dep:dep/sr.length,fc,sr,k:.82+.18*Math.abs((n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/l)}}).sort((a,b)=>a.dep-b.dep);
+x.lineJoin='round';x.textAlign='center';x.font='600 11px "Plus Jakarta Sans",sans-serif';
 for(const{fc,sr,k}of polys){x.beginPath();sr.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=x.strokeStyle=shade(fc.col,k);x.fill();
-if(fc.edge){x.strokeStyle='#2A5DA8';x.lineWidth=1.5}else x.lineWidth=1;x.stroke();
-if(st.labels&&fc.label){x.fillStyle='#1F3350';x.fillText(fc.label,sr.reduce((a,p)=>a+p[0],0)/sr.length,sr.reduce((a,p)=>a+p[1],0)/sr.length+4)}}}
-/* ===== Akun (localStorage; kata sandi di-hash) ===== */
-let cur=null,S=null,anim=0,tgt=0;
-const app=$('#app'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function login(mode='masuk',msg='',ok=false,pre=''){S=null;const r=mode=='daftar';
-app.innerHTML=`<div id="login"><h1>GeoBox</h1><p style="color:var(--ts)">Belajar bangun ruang dengan visual & jaring-jaring <small>(versi 3)</small></p><div class="card"><form id="fm">
-<div class="row"><button type="button" class="${r?'s':''}" style="flex:1" onclick="login('masuk')">Masuk Akun</button><button type="button" class="${r?'':'s'}" style="flex:1" onclick="login('daftar')">Daftar Baru</button></div>
-<label>${r?'Daftar sebagai':'Masuk sebagai'}</label><select id="rl"><option value="siswa">Siswa</option><option value="guru">Guru</option></select>
-<label>Username</label><input type="text" id="u" value="${esc(pre)}" autocomplete="username" placeholder="huruf/angka, tanpa spasi"><label>Password</label><input type="password" id="pw" placeholder="minimal 6 karakter">
-${r?`<label>Nama Lengkap</label><input type="text" id="nm"><label>Kelas / Rombel</label><input type="text" id="kl"><div id="kdw" style="display:none"><label>Kode Guru</label><input type="password" id="kg"></div>`:''}
-<div class="msg ${ok?'ok':'er'}" id="ms">${msg}</div><button id="sb" style="width:100%;padding:12px">${r?'Buat Akun':'Masuk'}</button></form></div></div>`;
-const sync=()=>{const d=$('#kdw');if(d)d.style.display=$('#rl').value=='guru'?'block':'none'};$('#rl').onchange=sync;sync();
-$('#fm').onsubmit=async e=>{e.preventDefault();const u=$('#u').value.trim(),pw=$('#pw').value,rl=$('#rl').value,ms=(t,g)=>{$('#ms').className='msg '+(g?'ok':'er');$('#ms').textContent=t},b=$('#sb');
-if(!u||!pw)return ms('Username dan Password wajib diisi.');
-if(!r){b.disabled=true;want=rl;try{await signInWithEmailAndPassword(auth,em(u),pw)}catch(x){want=null;ms(errT(x))}b.disabled=false;return}
-const n=$('#nm').value.trim(),k=$('#kl').value.trim(),kg=$('#kg').value;
-if(!(n&&k))return ms('Semua kolom wajib diisi.');if(!/^[a-zA-Z0-9._-]{3,}$/.test(u))return ms('Username minimal 3 karakter: huruf, angka, titik, strip, atau garis bawah.');
-if(pw.length<6)return ms('Password minimal 6 karakter.');if(rl=='guru'&&!kg)return ms('Isi kode guru.');
-b.disabled=true;busy=true;
-try{const c=await createUserWithEmailAndPassword(auth,em(u),pw),d={u,n,k,r:rl};if(rl=='guru')d.kg=kg;
-try{await setDoc(doc(db,'users',c.user.uid),d)}catch(x){await c.user.delete();busy=false;b.disabled=false;return ms(rl=='guru'?'Kode guru salah.':'Gagal menyimpan data akun.')}
-delete d.kg;cur={id:c.user.uid,...d};busy=false;menu()}catch(x){busy=false;b.disabled=false;ms(errT(x))}};
-$('#u').focus()}
-/* ===== Menu utama ===== */
-const bar=()=>`<div class="mw"><button class="s" onclick="dd(event)" title="Menu" style="font-size:1.2rem;padding:6px 14px">⋮</button><div id="dd" class="dd"><a onclick="menu()">🏠 Menu Utama</a><a onclick="latihan()">✏️ Latihan Soal</a>${cur&&cur.r=='guru'?'<a onclick="menu()">👩‍🏫 Panel Guru</a>':''}<a onclick="logout()">🔁 Pindah Login / Ganti Akun</a></div></div>`;
-const dd=e=>{e.stopPropagation();$('#dd').classList.toggle('o')};
+if(fc.edge){x.strokeStyle='#2563EB';x.lineWidth=1.3}else x.lineWidth=.8;x.stroke();
+if(st.labels&&fc.label){x.fillStyle='#0F172A';x.fillText(fc.label,sr.reduce((a,p)=>a+p[0],0)/sr.length,sr.reduce((a,p)=>a+p[1],0)/sr.length+4)}}}
+
+/* ===== Navigasi Titik Tiga (Pojok Kiri Atas) ===== */
+let cur=null,S=null,anim=0,tgt=0,autoRot=false,rotTimer=0;
+const app=$('#app'),nav=$('#nav-root'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderNav(show){
+  if(!show){nav.innerHTML='';return;}
+  nav.innerHTML=`
+  <div class="top-menu">
+    <button class="menu-btn" onclick="dd(event)" title="Menu">⋮</button>
+    <div id="dd" class="dd">
+      <a class="${activePage==='menu'?'active':''}" onclick="menu()">🏠 Menu Utama (9 Bangun)</a>
+      <a class="${activePage==='materi'?'active':''}" onclick="materi()">📖 Materi Bangun Ruang</a>
+      <a class="${activePage==='latihan'?'active':''}" onclick="latihan()">✏️ Latihan Soal</a>
+      <a class="${activePage==='kuis'?'active':''}" onclick="kuisCepat()">⚡ Kuis Sifat & Rumus</a>
+      <hr>
+      <a onclick="logout()" style="color:var(--er)">🚪 Keluar Akun</a>
+    </div>
+  </div>`;
+}
+const dd=e=>{e.stopPropagation();const d=$('#dd');if(d)d.classList.toggle('o')};
 document.addEventListener('click',()=>{const d=$('#dd');if(d)d.classList.remove('o')});
+
+/* ===== Login ===== */
+function login(mode='masuk',msg='',ok=false,pre=''){
+  renderNav(false);
+  S=null;stopAuto();cancelAnimationFrame(anim);
+  const r=mode=='daftar';
+  app.style.paddingLeft='24px';
+  app.innerHTML=`<div id="login">
+    <h1>GeoBox</h1>
+    <p style="color:var(--ts);margin:4px 0 0;font-size:.9rem">Studio 9 Bangun Ruang Sisi Datar & Jaring-Jaring</p>
+    <div class="card">
+      <form id="fm">
+        <div class="row" style="gap:8px;margin-bottom:8px">
+          <button type="button" class="${r?'ghost':''}" style="flex:1" onclick="login('masuk')">Masuk</button>
+          <button type="button" class="${r?'':'ghost'}" style="flex:1" onclick="login('daftar')">Daftar</button>
+        </div>
+        <label>Peran</label>
+        <select id="rl"><option value="siswa">Siswa</option><option value="guru">Guru</option></select>
+        <label>Username</label>
+        <input type="text" id="u" value="${esc(pre)}" autocomplete="username" placeholder="Contoh: nikma24">
+        <label>Password</label>
+        <input type="password" id="pw" placeholder="Minimal 6 karakter">
+        ${r?`<label>Nama Lengkap</label><input type="text" id="nm" placeholder="Nama lengkap"><label>Kelas</label><input type="text" id="kl" placeholder="Contoh: A11"><div id="kdw" style="display:none"><label>Kode Guru</label><input type="password" id="kg" placeholder="Masukkan kode guru"></div>`:''}
+        <div class="msg ${ok?'ok':'er'}" id="ms">${msg}</div>
+        <button id="sb" style="width:100%;padding:12px">${r?'Buat Akun':'Masuk'}</button>
+      </form>
+    </div>
+  </div>`;
+  const sync=()=>{const d=$('#kdw');if(d)d.style.display=$('#rl').value=='guru'?'block':'none'};$('#rl').onchange=sync;sync();
+  $('#fm').onsubmit=async e=>{e.preventDefault();const u=$('#u').value.trim(),pw=$('#pw').value,rl=$('#rl').value,ms=(t,g)=>{$('#ms').className='msg '+(g?'ok':'er');$('#ms').textContent=t},b=$('#sb');
+  if(!u||!pw)return ms('Username dan password wajib diisi.');
+  if(!r){b.disabled=true;want=rl;try{await signInWithEmailAndPassword(auth,em(u),pw)}catch(x){want=null;ms(errT(x))}b.disabled=false;return}
+  const n=$('#nm').value.trim(),k=$('#kl').value.trim(),kg=$('#kg').value;
+  if(!(n&&k))return ms('Lengkapi semua data.');if(!/^[a-zA-Z0-9._-]{3,}$/.test(u))return ms('Username minimal 3 karakter.');
+  if(pw.length<6)return ms('Password minimal 6 karakter.');if(rl=='guru'&&!kg)return ms('Kode guru wajib diisi.');
+  b.disabled=true;busy=true;
+  try{const c=await createUserWithEmailAndPassword(auth,em(u),pw),d={u,n,k,r:rl};if(rl=='guru')d.kg=kg;
+  try{await setDoc(doc(db,'users',c.user.uid),d)}catch(x){await c.user.delete();busy=false;b.disabled=false;return ms(rl=='guru'?'Kode guru tidak valid.':'Gagal menyimpan akun.')}
+  delete d.kg;cur={id:c.user.uid,...d};busy=false;menu()}catch(x){busy=false;b.disabled=false;ms(errT(x))}};
+  $('#u').focus();
+}
+
+/* ===== Menu Utama (Susunan 3x3 = 9 Bangun Ruang Sisi Datar) ===== */
 const panelGuru=()=>cur.r=='guru'?'<div id="pg"></div>':'';
 async function loadGuru(){if(cur.r!='guru')return;const el=$('#pg');if(!el)return;try{const q=await getDocs(collection(db,'users')),L=q.docs.map(d=>d.data()).filter(a=>a.r!='guru');
-el.innerHTML=`<div class="card mt"><h3>Panel Guru — Daftar Siswa (${L.length})</h3>${L.length?`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><tr style="color:var(--ts)"><th>Nama</th><th>Kelas</th><th>Username</th><th>Bangun dijelajahi</th><th>Latihan</th><th>Rata-rata</th></tr>${L.map(a=>{const nl=a.nilai||[];return`<tr><td>${esc(a.n)}</td><td>${esc(a.k)}</td><td>@${esc(a.u)}</td><td>${Object.entries(a.jelajah||{}).map(([k,v])=>`${SH[k]?SH[k].n:esc(k)} (${v}×)`).join(', ')||'-'}</td><td>${nl.length}×</td><td><b>${nl.length?Math.round(nl.reduce((t,n)=>t+n.n,0)/nl.length):'-'}</b></td></tr>`}).join('')}</table></div>`:'<p>Belum ada siswa terdaftar.</p>'}</div>`}catch(e){el.innerHTML='<div class="card mt er">Gagal memuat daftar siswa.</div>'}}
-function menu(){S=null;cancelAnimationFrame(anim);
-app.innerHTML=`<div class="card row">${bar()}<div><h1 style="font-size:1.7rem">GeoBox</h1><span style="color:var(--ts)">Halo, ${esc(cur.n)}! • ${cur.r=='guru'?'Guru':'Siswa'} • Kelas ${esc(cur.k)} • @${esc(cur.u)}</span></div><button class="s sp" onclick="logout()">Keluar / Ganti Akun</button></div>
-${panelGuru()}<div class="card mt"><h2>Apa itu Bangun Ruang?</h2><p>Bangun ruang adalah bangun geometri tiga dimensi yang memiliki panjang, lebar, dan tinggi, sehingga menempati ruang dan memiliki volume. Permukaannya dibatasi oleh sisi (bidang datar atau lengkung), rusuk (pertemuan dua sisi), dan titik sudut.</p>
-<h3>Apa manfaatnya?</h3><ul><li><b>Sehari-hari:</b> menghitung kapasitas kardus, galon, dan tangki air (volume), serta kebutuhan cat, kain, atau kertas kado (luas permukaan).</li>
-<li><b>Pembelajaran geometri:</b> melatih visualisasi spasial, memahami hubungan rumus luas & volume, dan melihat bagaimana jaring-jaring membentuk bangun ruang.</li><li><b>Dunia kerja:</b> arsitektur, teknik sipil, desain kemasan, manufaktur, hingga animasi dan game 3D.</li></ul>
-<div class="note">💡 ${SH.kubus.note}</div></div><h2 class="mt">Pilih Bangun Ruang</h2><div class="grid mt">${Object.entries(SH).map(([k,s])=>`<div class="card sh"><canvas data-k="${k}"></canvas><h3>${s.n}</h3><p>${s.d}</p><button onclick="explore('${k}')">Eksplor</button></div>`).join('')}</div>`;
-thumbs();loadGuru()}
+el.innerHTML=`<div class="card mt"><h3>Rekap Siswa (${L.length})</h3>${L.length?`<div style="overflow:auto;margin-top:10px"><table><tr><th>Nama</th><th>Kelas</th><th>Latihan</th><th>Rata-rata</th></tr>${L.map(a=>{const nl=a.nilai||[];return`<tr><td><b>${esc(a.n)}</b><br><small style="color:var(--ts)">@${esc(a.u)}</small></td><td>${esc(a.k)}</td><td>${nl.length}×</td><td><span class="badge">${nl.length?Math.round(nl.reduce((t,n)=>t+n.n,0)/nl.length):'-'}</span></td></tr>`}).join('')}</table></div>`:'<p style="color:var(--ts);margin:8px 0 0">Belum ada siswa terdaftar.</p>'}</div>`}catch(e){el.innerHTML='<div class="card mt er">Gagal memuat data siswa.</div>'}}
+
+function menu(){
+  activePage='menu';
+  app.style.paddingLeft='';
+  renderNav(true);
+  S=null;stopAuto();cancelAnimationFrame(anim);
+  app.innerHTML=`
+  <div class="card row">
+    <div>
+      <h1 style="font-size:1.5rem">GeoBox</h1>
+      <span style="color:var(--ts);font-size:.86rem">${esc(cur.n)} • Kelas ${esc(cur.k)}</span>
+    </div>
+    <div class="row sp" style="gap:8px">
+      <button class="s sm" onclick="materi()">📖 Materi</button>
+      <button class="s sm" onclick="kuisCepat()">⚡ Kuis Sifat</button>
+      <button class="sm" onclick="latihan()">✏️ Latihan Soal</button>
+    </div>
+  </div>
+
+  ${panelGuru()}
+
+  <div class="row mt" style="justify-content:space-between">
+    <h2>9 Bangun Ruang Sisi Datar</h2>
+    <span style="color:var(--ts);font-size:.83rem">Pilih bangun untuk melihat 3D, jaring-jaring & rumus</span>
+  </div>
+  <div class="grid mt">
+    ${Object.entries(SH).map(([k,s])=>`
+      <div class="card sh">
+        <canvas data-k="${k}"></canvas>
+        <h3>${s.n}</h3>
+        <p>${s.d}</p>
+        <button onclick="explore('${k}')" style="width:100%">Buka 3D & Rumus</button>
+      </div>`).join('')}
+  </div>`;
+  thumbs();loadGuru();
+}
 function thumbs(){document.querySelectorAll('canvas[data-k]').forEach(c=>{const s=SH[c.dataset.k];draw(c,s.b(Object.fromEntries(s.p.map(a=>[a[0],a[2]]))),{op:0,yaw:0,pitch:0,labels:false,pad:.8})})}
-/* ===== Latihan soal ===== */
-let Q=null;const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-function mkQ(sel){const ks=Object.keys(SH),L=[];for(let i=0;i<5;i++){const k=sel=='all'?ks[rnd(0,ks.length-1)]:sel,v={};SH[k].p.forEach(([id])=>v[id]=rnd(2,12));const r=calc[k](v),t=rnd(0,1)?'lp':'v';L.push({k,v,t,ans:r[t],r})}return L}
-function latihan(){S=null;cancelAnimationFrame(anim);Q=null;const rw=(cur.nilai||[]).slice(-8).reverse();
-app.innerHTML=`<div class="card row">${bar()}<h2>Latihan Soal</h2><span class="sp" style="color:var(--ts)">${esc(cur.n)}</span></div>
-<div class="card mt"><h3>Pilih topik (5 soal, dinilai otomatis)</h3><div class="row mt"><select id="tp" style="max-width:300px"><option value="all">Semua bangun ruang (acak)</option>${Object.entries(SH).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}</select><button onclick="mulai()">Mulai Latihan</button></div></div>
-<div class="card mt"><h3>Riwayat Nilai</h3>${rw.length?`<table style="width:100%;border-collapse:collapse"><tr style="color:var(--ts)"><th>Tanggal</th><th>Topik</th><th>Benar</th><th>Nilai</th></tr>${rw.map(n=>`<tr><td>${new Date(n.t).toLocaleDateString('id-ID')}</td><td>${n.k=='all'?'Semua':SH[n.k]?SH[n.k].n:esc(n.k)}</td><td>${n.b}/${n.j}</td><td><b>${n.n}</b></td></tr>`).join('')}</table>`:'<p>Belum ada riwayat. Yuk mulai latihan!</p>'}</div>`}
-function mulai(){const s=$('#tp').value;Q={sel:s,i:0,b:0,list:mkQ(s)};soal()}
-function ulang(){const s=Q.sel;Q={sel:s,i:0,b:0,list:mkQ(s)};soal()}
-function soal(){const q=Q.list[Q.i],s=SH[q.k];
-app.innerHTML=`<div class="card row">${bar()}<h2>Latihan Soal</h2><span class="sp" style="color:var(--ts)">Soal ${Q.i+1} dari ${Q.list.length} • Benar: ${Q.b}</span></div>
-<div class="card mt"><h3>${s.n}</h3><p style="font-size:1.05rem">Sebuah ${s.n.toLowerCase()} memiliki ukuran: <b>${s.p.map(([id,l])=>`${l} = ${q.v[id]}`).join(', ')}</b>.<br>Hitunglah <b>${q.t=='lp'?'luas permukaan':'volume'}</b>-nya. <small style="color:var(--ts)">(π = 3,14159; jawaban boleh dibulatkan 2 desimal)</small></p>
-<form id="qf" class="row"><input type="text" id="aj" inputmode="decimal" style="max-width:220px" placeholder="Jawaban Anda" autocomplete="off"><button id="pk">Periksa</button></form><div id="hs" class="mt"></div></div>`;
-$('#aj').focus();$('#qf').onsubmit=e=>{e.preventDefault();if(q.done)return;const raw=$('#aj').value.trim().replace(',','.'),x=Number(raw);
-if(raw===''||!isFinite(x)){$('#hs').innerHTML='<div class="msg er">Isi jawaban dengan angka.</div>';return}
-q.done=1;const ok=Math.abs(x-q.ans)<=Math.max(.011,.005*Math.abs(q.ans));if(ok)Q.b++;const it=q.r.it.find(i=>i.t.startsWith(q.t=='lp'?'Luas Permukaan':'Volume'));
-$('#hs').innerHTML=`<div class="msg ${ok?'ok':'er'}">${ok?'✓ Benar!':'✗ Belum tepat.'} Jawaban yang benar: <b>${f(q.ans,2)} ${it.u}</b></div><div class="note" style="font-style:normal"><b>Pembahasan</b><br>Rumus: ${it.fm}<br>Substitusi: ${it.st.join(' ; ')}<br>Hasil: = ${f(it.v)} ${it.u}</div><button class="mt" onclick="lanjut()">${Q.i+1<Q.list.length?'Soal Berikutnya →':'Lihat Hasil'}</button>`;$('#pk').disabled=true}}
-function lanjut(){if(Q.i+1<Q.list.length){Q.i++;soal();return}
-const n=Math.round(Q.b/Q.list.length*100),rec={t:Date.now(),k:Q.sel,b:Q.b,j:Q.list.length,n};cur.nilai=[...(cur.nilai||[]),rec];updateDoc(doc(db,'users',cur.id),{nilai:arrayUnion(rec)}).catch(()=>{});
-app.innerHTML=`<div class="card row">${bar()}<h2>Hasil Latihan</h2></div><div class="card mt" style="text-align:center"><h1 style="font-size:3rem">${n}</h1><p>Benar ${rec.b} dari ${rec.j} soal. ${n>=80?'Hebat sekali! 🎉':n>=60?'Bagus, terus berlatih!':'Jangan menyerah, coba lagi ya!'}</p><div class="row" style="justify-content:center"><button onclick="ulang()">Ulangi Topik Ini</button><button class="s" onclick="latihan()">Riwayat / Topik Lain</button><button class="s" onclick="menu()">Menu Utama</button></div></div>`}
-/* ===== Halaman eksplorasi ===== */
-function explore(k){if(cur.id)updateDoc(doc(db,'users',cur.id),{['jelajah.'+k]:increment(1)}).catch(()=>{});const s=SH[k];S={k,s,op:0,yaw:0,pitch:0,labels:true,m:s.b(Object.fromEntries(s.p.map(a=>[a[0],a[2]])))};
-app.innerHTML=`<div class="card row">${bar()}<button class="s" onclick="menu()">← Menu Utama</button><h2>Eksplorasi ${s.n}</h2><span class="sp" style="color:var(--ts)">${esc(cur.n)} • Kelas ${esc(cur.k)}</span></div>
-<div class="card mt"><form id="inp" class="row" style="align-items:flex-end">${s.p.map(([id,l,d])=>`<div><label>${l}</label><input type="text" inputmode="decimal" id="i_${id}" value="${d}" style="width:150px"></div>`).join('')}<button>Hitung / Perbarui</button></form>
-<div class="msg" id="wr"></div>${s.note?`<div class="note">💡 ${s.note}</div>`:''}</div>
-<div class="split"><div class="card"><h3>Visualisasi & Jaring-Jaring</h3><small style="color:var(--ts)">Seret untuk memutar • klik dua kali untuk mereset sudut</small><canvas id="cv" class="mt"></canvas>
-<div class="row mt"><button id="tg" onclick="tog()">Buka Jaring-Jaring</button><input type="range" id="sl" min="0" max="100" value="0"><b id="stt" style="color:var(--ts);font-size:.85rem">Bangun ruang (tertutup)</b></div>
-<label style="font-weight:400"><input type="checkbox" id="lb" checked> Tampilkan label bidang</label></div>
-<div class="card"><h3>Perhitungan Otomatis</h3><div class="row mt"><div class="stat"><small>Luas Permukaan</small><b id="slp">-</b></div><div class="stat"><small>Volume</small><b id="sv">-</b></div></div><div id="res"></div></div></div>`;
-const cv=$('#cv');let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>dr=null;
-cv.onpointermove=e=>{if(!dr)return;S.yaw+=(e.clientX-dr[0])*.01;S.pitch+=(e.clientY-dr[1])*.008;dr=[e.clientX,e.clientY];draw(cv,S.m,S)};cv.ondblclick=()=>{S.yaw=S.pitch=0;draw(cv,S.m,S)};
-$('#sl').oninput=e=>setOp(+e.target.value);$('#lb').onchange=e=>{S.labels=e.target.checked;draw(cv,S.m,S)};
-$('#inp').onsubmit=e=>{e.preventDefault();upd()};$('#inp').oninput=()=>{clearTimeout(S.t);S.t=setTimeout(upd,350)};upd()}
+
+/* ===== Halaman Materi Bangun Ruang Sisi Datar ===== */
+function materi(){
+  activePage='materi';
+  app.style.paddingLeft='';
+  renderNav(true);
+  S=null;stopAuto();cancelAnimationFrame(anim);
+  app.innerHTML=`
+  <div class="card row">
+    <button class="ghost sm" onclick="menu()">← Menu</button>
+    <h2>Materi Bangun Ruang Sisi Datar</h2>
+    <span class="sp badge">Ringkasan Konsep & Rumus</span>
+  </div>
+
+  <div class="card mt">
+    <h3>1. Pengertian Bangun Ruang Sisi Datar</h3>
+    <p style="margin:8px 0 0;color:var(--tx)">
+      <b>Bangun ruang sisi datar</b> (polihedron) adalah bangun tiga dimensi (3D) yang memiliki panjang, lebar, dan tinggi sehingga membentuk ruang tertutup (volume), dan <b>seluruh permukaannya dibatasi oleh bidang-bidang datar berbentuk poligon (segi banyak)</b> tanpa bagian yang melengkung.
+    </p>
+    <div class="note">
+      <b>Ciri Utama:</b> Semua rusuk berupa ruas garis lurus, semua sisi berupa bangun datar (persegi, persegi panjang, segitiga, segilima, segienam), serta memenuhi <b>Teorema Euler</b>: <i>Sisi + Titik Sudut − Rusuk = 2</i>.
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h3>2. Unsur-Unsur Bangun Ruang</h3>
+    <div class="mat-grid">
+      <div class="mat-box">
+        <h4>Sisi (Bidang)</h4>
+        <p>Daerah datar yang membatasi bagian dalam dan bagian luar bangun ruang. Terdiri dari sisi alas, sisi tutup (pada prisma), dan sisi tegak.</p>
+      </div>
+      <div class="mat-box">
+        <h4>Rusuk</h4>
+        <p>Ruas garis lurus yang merupakan perpotongan antara dua buah sisi pada bangun ruang.</p>
+      </div>
+      <div class="mat-box">
+        <h4>Titik Sudut</h4>
+        <p>Titik pertemuan dari tiga buah rusuk atau lebih pada bangun ruang.</p>
+      </div>
+      <div class="mat-box">
+        <h4>Diagonal Sisi & Ruang</h4>
+        <p><b>Diagonal sisi</b> menghubungkan dua titik sudut berhadapan pada satu sisi. <b>Diagonal ruang</b> melintasi bagian dalam ruang dari dua titik sudut berseberangan.</p>
+      </div>
+      <div class="mat-box">
+        <h4>Apotema & Tinggi</h4>
+        <p><b>Apotema</b> adalah jarak tegak lurus dari pusat segi-n beraturan ke sisi alas. <b>Tinggi bangun</b> adalah jarak tegak lurus dari alas ke tutup atau titik puncak.</p>
+      </div>
+      <div class="mat-box">
+        <h4>Jaring-Jaring Bangun Ruang</h4>
+        <p>Rangkaian bangun datar yang terbentuk apabila sebuah bangun ruang dibuka atau direbahkan sepanjang beberapa rusuknya.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h3>3. Klasifikasi 4 Kelompok Utama</h3>
+    <div class="mat-grid">
+      <div class="mat-box">
+        <h4>A. Kubus</h4>
+        <ul class="mat-list">
+          <li>Dibatasi oleh <b>6 sisi persegi</b> yang kongruen.</li>
+          <li>Memiliki <b>12 rusuk</b> sama panjang dan <b>8 titik sudut</b>.</li>
+          <li><b>Luas Permukaan:</b> 6 × s²</li>
+          <li><b>Volume:</b> s³</li>
+        </ul>
+      </div>
+      <div class="mat-box">
+        <h4>B. Balok</h4>
+        <ul class="mat-list">
+          <li>Dibatasi oleh <b>3 pasang sisi persegi panjang</b> yang sejajar dan kongruen.</li>
+          <li>Memiliki <b>6 sisi, 12 rusuk, dan 8 titik sudut</b>.</li>
+          <li><b>Luas Permukaan:</b> 2(pl + pt + lt)</li>
+          <li><b>Volume:</b> p × l × t</li>
+        </ul>
+      </div>
+      <div class="mat-box">
+        <h4>C. Prisma (Segitiga, Segilima, Segienam)</h4>
+        <ul class="mat-list">
+          <li>Memiliki <b>alas dan tutup kongruen serta sejajar</b> berbentuk segi-n.</li>
+          <li>Sisi tegaknya berbentuk persegi panjang.</li>
+          <li>Jumlah sisi = n + 2, rusuk = 3n, titik sudut = 2n.</li>
+          <li><b>Luas Permukaan:</b> 2 × Luas Alas + (Keliling Alas × t)</li>
+          <li><b>Volume:</b> Luas Alas × t</li>
+        </ul>
+      </div>
+      <div class="mat-box">
+        <h4>D. Limas (Segitiga, Segiempat, Segilima, Segienam)</h4>
+        <ul class="mat-list">
+          <li>Memiliki <b>1 alas segi-n</b> dan sisi-sisi tegak berbentuk <b>segitiga</b> yang bertemu di satu titik puncak.</li>
+          <li>Jumlah sisi = n + 1, rusuk = 2n, titik sudut = n + 1.</li>
+          <li><b>Luas Permukaan:</b> Luas Alas + Jumlah Luas Sisi Tegak</li>
+          <li><b>Volume:</b> ⅓ × Luas Alas × t</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h3>4. Tabel Ringkasan Unsur 9 Bangun Ruang Sisi Datar</h3>
+    <div style="overflow:auto;margin-top:10px">
+      <table>
+        <tr><th>No</th><th>Nama Bangun Ruang</th><th>Bentuk Alas</th><th>Sisi</th><th>Rusuk</th><th>Titik Sudut</th></tr>
+        <tr><td>1</td><td><b>Kubus</b></td><td>Persegi</td><td>6</td><td>12</td><td>8</td></tr>
+        <tr><td>2</td><td><b>Balok</b></td><td>Persegi Panjang</td><td>6</td><td>12</td><td>8</td></tr>
+        <tr><td>3</td><td><b>Prisma Segitiga</b></td><td>Segitiga</td><td>5</td><td>9</td><td>6</td></tr>
+        <tr><td>4</td><td><b>Prisma Segilima</b></td><td>Segilima</td><td>7</td><td>15</td><td>10</td></tr>
+        <tr><td>5</td><td><b>Prisma Segienam</b></td><td>Segienam</td><td>8</td><td>18</td><td>12</td></tr>
+        <tr><td>6</td><td><b>Limas Segitiga</b></td><td>Segitiga</td><td>4</td><td>6</td><td>4</td></tr>
+        <tr><td>7</td><td><b>Limas Segiempat</b></td><td>Segiempat</td><td>5</td><td>8</td><td>5</td></tr>
+        <tr><td>8</td><td><b>Limas Segilima</b></td><td>Segilima</td><td>6</td><td>10</td><td>6</td></tr>
+        <tr><td>9</td><td><b>Limas Segienam</b></td><td>Segienam</td><td>7</td><td>12</td><td>7</td></tr>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ===== Kuis Sifat & Rumus Bangun Ruang Sisi Datar ===== */
+let KC=null;
+const BANK_KUIS=[
+  {q:'Berapa banyak sisi pada prisma segienam?',o:['6 sisi','7 sisi','8 sisi','12 sisi'],a:2,exp:'Prisma segienam memiliki 1 alas segienam, 1 tutup segienam, dan 6 sisi tegak persegi panjang = 8 sisi.'},
+  {q:'Rumus volume semua jenis limas (segitiga, segiempat, segilima, segienam) adalah...',o:['La × t','½ × La × t','⅓ × La × t','2 × La + Ka × t'],a:2,exp:'Volume limas selalu sepertiga dari luas alas dikali tinggi limas (⅓ × La × t).'},
+  {q:'Bangun ruang sisi datar yang memiliki 4 sisi, 6 rusuk, dan 4 titik sudut adalah...',o:['Limas Segitiga','Limas Segiempat','Prisma Segitiga','Kubus'],a:0,exp:'Limas segitiga (tetrahedron) tersusun dari 1 alas segitiga dan 3 sisi tegak segitiga.'},
+  {q:'Banyak rusuk pada prisma segilima adalah...',o:['10 rusuk','12 rusuk','15 rusuk','18 rusuk'],a:2,exp:'Prisma segi-n memiliki 3n rusuk. Untuk n = 5, jumlah rusuknya adalah 3 × 5 = 15 rusuk.'},
+  {q:'Banyak titik sudut pada limas segienam adalah...',o:['6 titik sudut','7 titik sudut','12 titik sudut','13 titik sudut'],a:1,exp:'Limas segi-n memiliki n + 1 titik sudut (6 sudut alas + 1 titik puncak = 7 titik sudut).'},
+  {q:'Rumus luas permukaan prisma tegak adalah...',o:['La × t','2La + (Ka × t)','⅓ × La × t','6 × s²'],a:1,exp:'Luas permukaan prisma adalah jumlah luas alas dan tutup (2La) ditambah luas seluruh sisi tegak (Ka × t).'},
+  {q:'Berapa banyak rusuk pada limas segilima?',o:['5 rusuk','6 rusuk','10 rusuk','15 rusuk'],a:2,exp:'Limas segi-n memiliki 2n rusuk (5 rusuk alas + 5 rusuk tegak = 10 rusuk).'}
+];
+
+function kuisCepat(){
+  activePage='kuis';
+  app.style.paddingLeft='';
+  renderNav(true);
+  S=null;stopAuto();cancelAnimationFrame(anim);
+  const acak=[...BANK_KUIS].sort(()=>Math.random()-.5).slice(0,5);
+  KC={i:0,b:0,list:acak,picked:null};
+  renderKC();
+}
+
+function renderKC(){
+  if(KC.i>=KC.list.length){
+    const skor=Math.round(KC.b/KC.list.length*100);
+    app.innerHTML=`
+    <div class="card row"><button class="ghost sm" onclick="menu()">← Menu</button><h2>Hasil Kuis Sifat & Rumus</h2></div>
+    <div class="card mt" style="text-align:center;padding:30px">
+      <div style="font-size:.8rem;color:var(--ts);font-weight:700">SKOR KUIS</div>
+      <h1 style="font-size:3.3rem;margin:4px 0">${skor}</h1>
+      <p style="color:var(--ts)">Benar ${KC.b} dari ${KC.list.length} pertanyaan</p>
+      <div class="row mt" style="justify-content:center">
+        <button onclick="kuisCepat()">Main Lagi</button>
+        <button class="ghost" onclick="menu()">Menu Utama</button>
+      </div>
+    </div>`;
+    return;
+  }
+  const item=KC.list[KC.i];
+  KC.picked=null;
+  app.innerHTML=`
+  <div class="card row">
+    <button class="ghost sm" onclick="menu()">← Menu</button>
+    <h2>Kuis Sifat & Rumus (${KC.i+1}/${KC.list.length})</h2>
+    <span class="sp badge">Benar: ${KC.b}</span>
+  </div>
+  <div class="card mt">
+    <h3 style="font-size:1.08rem">${item.q}</h3>
+    <div style="display:grid;gap:8px;margin-top:14px" id="kcOpts">
+      ${item.o.map((op,idx)=>`<div class="q-opt" onclick="pilihKC(${idx})"><b>${String.fromCharCode(65+idx)}.</b> <span>${op}</span></div>`).join('')}
+    </div>
+    <div id="kcFb" class="mt"></div>
+  </div>`;
+}
+
+function pilihKC(idx){
+  if(KC.picked!==null)return;
+  KC.picked=idx;
+  const item=KC.list[KC.i];
+  const benar=idx===item.a;
+  if(benar)KC.b++;
+  const nodes=document.querySelectorAll('#kcOpts .q-opt');
+  nodes.forEach((el,i)=>{
+    if(i===item.a)el.classList.add('benar');
+    else if(i===idx)el.classList.add('salah');
+  });
+  $('#kcFb').innerHTML=`<div class="note"><b>${benar?'✓ Tepat!':'✗ Kurang tepat.'}</b> ${item.exp}</div>
+  <button class="mt" onclick="KC.i++;renderKC()">${KC.i+1<KC.list.length?'Soal Berikutnya →':'Lihat Skor'}</button>`;
+}
+
+/* ===== Latihan Soal Hitungan ===== */
+let Q=null;
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const diffLabel=d=>({mudah:'Mudah',sedang:'Sedang',sulit:'Sulit'}[d]||'Sedang');
+
+function genVal(diff){
+  if(diff==='mudah')return rnd(2,7);
+  if(diff==='sulit')return rnd(8,25);
+  return rnd(4,12);
+}
+
+function mkQ(sel,jml,diff){
+  const ks=Object.keys(SH),L=[];
+  for(let i=0;i<jml;i++){
+    const k=sel=='all'?ks[rnd(0,ks.length-1)]:sel;
+    const v={};
+    SH[k].p.forEach(([id])=>v[id]=genVal(diff));
+    const r=calc[k](v);
+    const t=diff==='mudah'&&i%2===0?'v':(rnd(0,1)?'lp':'v');
+    L.push({k,v,t,ans:r[t],r,diff,userAns:null,ok:false});
+  }
+  return L;
+}
+
+function latihan(){
+  activePage='latihan';
+  app.style.paddingLeft='';
+  renderNav(true);
+  S=null;stopAuto();cancelAnimationFrame(anim);Q=null;
+  const rw=(cur.nilai||[]).slice(-10).reverse();
+  app.innerHTML=`
+  <div class="card row">
+    <h2>Latihan Soal</h2>
+    <span class="sp badge">${esc(cur.n)}</span>
+  </div>
+  <div class="card mt">
+    <h3>Pengaturan Latihan</h3>
+    <div class="row mt" style="align-items:flex-end">
+      <div style="flex:1;min-width:190px">
+        <label style="margin-top:0">Topik</label>
+        <select id="tp">
+          <option value="all">Semua 9 Bangun Ruang (Acak)</option>
+          ${Object.entries(SH).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}
+        </select>
+      </div>
+      <div style="width:155px">
+        <label style="margin-top:0">Tingkat Kesulitan</label>
+        <select id="df">
+          <option value="mudah">Mudah</option>
+          <option value="sedang" selected>Sedang</option>
+          <option value="sulit">Sulit</option>
+        </select>
+      </div>
+      <div style="width:150px">
+        <label style="margin-top:0">Jumlah Soal (5–50)</label>
+        <input type="number" id="jm" min="5" max="50" value="5">
+      </div>
+      <button onclick="mulai()" style="height:40px">Mulai Latihan</button>
+    </div>
+    <div class="msg er" id="qerr" style="margin-bottom:0"></div>
+  </div>
+  <div class="card mt">
+    <h3>Riwayat Nilai</h3>
+    <div style="margin-top:10px">
+      ${rw.length?`<table><tr><th>Tanggal</th><th>Topik</th><th>Level</th><th>Benar</th><th>Skor</th></tr>${rw.map(n=>`<tr><td>${new Date(n.t).toLocaleDateString('id-ID')}</td><td>${n.k=='all'?'Semua':SH[n.k]?SH[n.k].n:esc(n.k)}</td><td>${diffLabel(n.d)}</td><td>${n.b}/${n.j}</td><td><span class="badge ${n.n>=75?'ok':n.n>=50?'wa':'er'}">${n.n}</span></td></tr>`).join('')}</table>`:'<p style="color:var(--ts);margin:0">Belum ada riwayat nilai.</p>'}
+    </div>
+  </div>`;
+}
+
+function mulai(){
+  const s=$('#tp').value,d=$('#df').value,raw=$('#jm').value.trim(),j=Number(raw),er=$('#qerr');
+  if(!Number.isInteger(j)||j<5||j>50){er.textContent='Jumlah soal minimal 5 dan maksimal 50.';return;}
+  er.textContent='';
+  Q={sel:s,diff:d,jml:j,i:0,b:0,list:mkQ(s,j,d)};
+  soal();
+}
+
+function ulang(){
+  Q={sel:Q.sel,diff:Q.diff,jml:Q.jml,i:0,b:0,list:mkQ(Q.sel,Q.jml,Q.diff)};
+  soal();
+}
+
+function soal(){
+  const q=Q.list[Q.i],s=SH[q.k];
+  app.innerHTML=`
+  <div class="card row">
+    <h2>Soal ${Q.i+1} / ${Q.list.length}</h2>
+    <div class="row sp" style="gap:8px">
+      <span class="badge">${diffLabel(Q.diff)}</span>
+      <span class="badge">Benar: ${Q.b}</span>
+    </div>
+  </div>
+  <div class="card mt">
+    <h3>${s.n}</h3>
+    <p style="font-size:1rem">Diketahui ukuran: <b>${s.p.map(([id,l])=>`${l} = ${q.v[id]}`).join(', ')}</b>.<br>Hitung <b>${q.t=='lp'?'luas permukaan':'volume'}</b> bangun tersebut.</p>
+    <form id="qf" class="row">
+      <input type="text" id="aj" inputmode="decimal" style="max-width:220px" placeholder="Jawaban angka..." autocomplete="off">
+      <button id="pk">Periksa</button>
+    </form>
+    <div id="hs" class="mt"></div>
+  </div>`;
+  $('#aj').focus();
+  $('#qf').onsubmit=e=>{
+    e.preventDefault();if(q.done)return;
+    const raw=$('#aj').value.trim().replace(',','.'),x=Number(raw);
+    if(raw===''||!isFinite(x)){$('#hs').innerHTML='<div class="msg er">Masukkan angka yang valid.</div>';return}
+    q.done=1;q.userAns=raw;
+    const ok=Math.abs(x-q.ans)<=Math.max(.02,.006*Math.abs(q.ans));
+    q.ok=ok;if(ok)Q.b++;
+    const it=q.r.it.find(i=>i.t.startsWith(q.t=='lp'?'Luas Permukaan':'Volume'));
+    $('#hs').innerHTML=`<div class="msg ${ok?'ok':'er'}">${ok?'✓ Tepat!':'✗ Kurang tepat.'} Jawaban: <b>${f(q.ans,2)} ${it.u}</b></div>
+    <div class="note"><b>Langkah:</b> ${it.fm} → ${it.st.join(' ; ')} = <b>${f(it.v)} ${it.u}</b></div>
+    <button class="mt" onclick="lanjut()">${Q.i+1<Q.list.length?'Lanjut →':'Lihat Skor'}</button>`;
+    $('#pk').disabled=true;
+  };
+}
+
+function lanjut(){
+  if(Q.i+1<Q.list.length){Q.i++;soal();return}
+  const n=Math.round(Q.b/Q.list.length*100);
+  const rec={t:Date.now(),k:Q.sel,d:Q.diff,b:Q.b,j:Q.list.length,n};
+  cur.nilai=[...(cur.nilai||[]),rec];
+  updateDoc(doc(db,'users',cur.id),{nilai:arrayUnion(rec)}).catch(()=>{});
+  app.innerHTML=`
+  <div class="card row"><h2>Hasil Latihan</h2><span class="sp badge">${diffLabel(Q.diff)}</span></div>
+  <div class="card mt" style="text-align:center;padding:30px">
+    <div style="font-size:.8rem;color:var(--ts);font-weight:700">SKOR AKHIR</div>
+    <h1 style="font-size:3.4rem;margin:4px 0">${n}</h1>
+    <p style="color:var(--ts)">Benar ${rec.b} dari ${rec.j} soal (${diffLabel(Q.diff)})</p>
+    <div class="row mt" style="justify-content:center">
+      <button onclick="ulang()">Ulangi</button>
+      <button class="s" onclick="latihan()">Pengaturan Baru</button>
+      <button class="ghost" onclick="menu()">Menu Utama</button>
+    </div>
+  </div>
+  <div class="card mt">
+    <h3>Ringkasan Jawaban</h3>
+    ${Q.list.map((q,idx)=>{
+      const s=SH[q.k],it=q.r.it.find(i=>i.t.startsWith(q.t=='lp'?'Luas Permukaan':'Volume'));
+      return `<div class="rev-item">
+        <div class="rev-head"><span>${idx+1}. ${s.n} (${q.t=='lp'?'Luas Permukaan':'Volume'})</span><span class="badge ${q.ok?'ok':'er'}">${q.ok?'Benar':'Salah'}</span></div>
+        <div style="font-size:.85rem;color:var(--ts);margin-top:4px">Jawaban Anda: <b>${esc(q.userAns)}</b> • Kunci: <b>${f(q.ans,2)} ${it.u}</b></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ===== Halaman Visualisasi 3D & Kalkulator ===== */
+function stopAuto(){autoRot=false;if(rotTimer){cancelAnimationFrame(rotTimer);rotTimer=0;}}
+function toggleAuto(){
+  autoRot=!autoRot;
+  const b=$('#arBtn');
+  if(b){b.textContent=autoRot?'⏸ Stop Putar':'⟳ Auto Putar';b.className=autoRot?'sm':'ghost sm';}
+  if(autoRot)spinLoop();
+}
+function spinLoop(){
+  if(!autoRot||!S)return;
+  S.yaw+=0.012;
+  draw($('#cv'),S.m,S);
+  rotTimer=requestAnimationFrame(spinLoop);
+}
+
+function explore(k){
+  activePage='eksplor';
+  stopAuto();
+  const s=SH[k];
+  S={k,s,op:0,yaw:0,pitch:0,labels:true,m:s.b(Object.fromEntries(s.p.map(a=>[a[0],a[2]])))};
+  app.innerHTML=`
+  <div class="card row">
+    <button class="ghost sm" onclick="menu()">← Menu</button>
+    <h2>${s.n}</h2>
+    <span class="sp badge">${esc(cur.n)}</span>
+  </div>
+  <div class="card mt">
+    <form id="inp" class="row" style="align-items:flex-end">
+      ${s.p.map(([id,l,d])=>`<div><label style="margin-top:0">${l}</label><input type="text" inputmode="decimal" id="i_${id}" value="${d}" style="width:140px"></div>`).join('')}
+      <button>Hitung</button>
+    </form>
+    <div class="msg" id="wr" style="margin-bottom:0"></div>
+    ${s.note?`<div class="note">${s.note}</div>`:''}
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>Visualisasi 3D</h3>
+        <div class="row" style="gap:6px">
+          <button type="button" id="arBtn" class="ghost sm" onclick="toggleAuto()">⟳ Auto Putar</button>
+          <button type="button" class="ghost sm" onclick="S.yaw=S.pitch=0;draw($('#cv'),S.m,S)">Reset</button>
+        </div>
+      </div>
+      <canvas id="cv" class="mt"></canvas>
+      <div class="row mt">
+        <button id="tg" onclick="tog()">Buka Jaring-Jaring</button>
+        <input type="range" id="sl" min="0" max="100" value="0">
+        <span id="stt" class="badge">Tertutup</span>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:12px">
+        <input type="checkbox" id="lb" checked style="accent-color:var(--ac)"> Tampilkan label sisi
+      </label>
+    </div>
+    <div class="card">
+      <h3>Hasil Perhitungan</h3>
+      <div class="row mt">
+        <div class="stat"><small>Luas Permukaan</small><b id="slp">-</b></div>
+        <div class="stat"><small>Volume</small><b id="sv">-</b></div>
+      </div>
+      <div id="res"></div>
+    </div>
+  </div>`;
+  const cv=$('#cv');let dr=null;
+  cv.onpointerdown=e=>{stopAuto();const b=$('#arBtn');if(b){b.textContent='⟳ Auto Putar';b.className='ghost sm';}dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+  cv.onpointerup=()=>dr=null;
+  cv.onpointermove=e=>{if(!dr)return;S.yaw+=(e.clientX-dr[0])*.01;S.pitch+=(e.clientY-dr[1])*.008;dr=[e.clientX,e.clientY];draw(cv,S.m,S)};
+  cv.ondblclick=()=>{S.yaw=S.pitch=0;draw(cv,S.m,S)};
+  $('#sl').oninput=e=>setOp(+e.target.value);
+  $('#lb').onchange=e=>{S.labels=e.target.checked;draw(cv,S.m,S)};
+  $('#inp').onsubmit=e=>{e.preventDefault();upd()};
+  $('#inp').oninput=()=>{clearTimeout(S.t);S.t=setTimeout(upd,350)};
+  upd();
+}
+
 function upd(){const v={},w=$('#wr');for(const[id,l]of S.s.p){const raw=$('#i_'+id).value.trim().replace(',','.');let e='';const x=Number(raw);
-if(raw==='')e=`Kolom «${l}» masih kosong. Isi dengan angka lebih dari 0.`;else if(!isFinite(x))e=`«${l}» harus berupa angka (contoh: 5 atau 4,5).`;else if(x<=0)e=`«${l}» harus lebih besar dari 0 (nol atau negatif tidak valid).`;else if(x>1e6)e=`«${l}» terlalu besar (maksimum 1.000.000).`;
-if(e){w.className='msg er';w.textContent='⚠ '+e;return}v[id]=x}
-w.className='msg ok';w.textContent='✓ Ukuran valid — hasil diperbarui otomatis.';S.m=S.s.b(v);draw($('#cv'),S.m,S);const r=calc[S.k](v);
+if(raw==='')e=`${l} belum diisi.`;else if(!isFinite(x))e=`${l} harus berupa angka.`;else if(x<=0)e=`${l} harus > 0.`;else if(x>1e6)e=`${l} maksimal 1.000.000.`;
+if(e){w.className='msg er';w.textContent=e;return}v[id]=x}
+w.className='msg ok';w.textContent='';S.m=S.s.b(v);draw($('#cv'),S.m,S);const r=calc[S.k](v);
 $('#slp').textContent=f(r.lp,2)+' '+U2;$('#sv').textContent=f(r.v,2)+' '+U3;
-$('#res').innerHTML=`<small style="color:var(--ts)">π ≈ 3,14159</small>`+r.it.map(i=>`<div class="it"><h4>${i.t}</h4><small>Rumus:</small><i>${i.fm}</i><small>Substitusi:</small>${i.st.map(t=>`<div>${t}</div>`).join('')}<div class="r">Hasil: = ${f(i.v)} ${i.u}</div></div>`).join('')}
-function setOp(v){S.op=v/100;draw($('#cv'),S.m,S);$('#stt').textContent=v<=1?'Bangun ruang (tertutup)':v>=99?'Jaring-jaring (terbuka)':`Membuka… ${v|0}%`;$('#tg').textContent=v>=50?'Tutup Jaring-Jaring':'Buka Jaring-Jaring'}
+$('#res').innerHTML=r.it.map(i=>`<div class="it"><h4>${i.t}</h4><i>${i.fm}</i>${i.st.map(t=>`<div>${t}</div>`).join('')}<div class="r">= ${f(i.v)} ${i.u}</div></div>`).join('')}
+
+function setOp(v){S.op=v/100;draw($('#cv'),S.m,S);$('#stt').textContent=v<=1?'Tertutup':v>=99?'Terbuka':`${v|0}%`;$('#tg').textContent=v>=50?'Tutup Jaring-Jaring':'Buka Jaring-Jaring'}
 function tog(){const sl=$('#sl');if(anim){cancelAnimationFrame(anim);anim=0;tgt=100-tgt}else tgt=+sl.value>=50?0:100;step()}
 function step(){const sl=$('#sl'),c=+sl.value;if(Math.abs(c-tgt)<=3){sl.value=tgt;setOp(tgt);anim=0;return}sl.value=c+(tgt>c?3:-3);setOp(+sl.value);anim=requestAnimationFrame(step)}
 addEventListener('resize',()=>{if(S)draw($('#cv'),S.m,S);else if(cur&&document.querySelector('canvas[data-k]'))thumbs()});
 const logout=()=>signOut(auth);
-Object.assign(window,{login,menu,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut});
+Object.assign(window,{login,menu,materi,explore,tog,logout,dd,latihan,mulai,ulang,soal,lanjut,kuisCepat,pilihKC,toggleAuto});
+
 onAuthStateChanged(auth,async u=>{if(busy)return;if(!u){const m=pm;pm='';login('masuk',m);return}
 try{const d=await getDoc(doc(db,'users',u.uid));if(!d.exists()){login();return}const data=d.data();
-if(want&&data.r!=want){const w=want;want=null;pm=`Akun ini terdaftar sebagai ${data.r}, bukan ${w}. Pilih peran yang sesuai.`;await signOut(auth);return}
-want=null;cur={id:u.uid,...data};menu()}catch(e){login('masuk','Gagal memuat akun. Periksa koneksi & aturan Firestore.')}});
-</script></body></html>
+if(want&&data.r!=want){const w=want;want=null;pm=`Akun terdaftar sebagai ${data.r}, bukan ${w}.`;await signOut(auth);return}
+want=null;cur={id:u.uid,...data};menu()}catch(e){login('masuk','Gagal memuat akun. Periksa koneksi.')}});
+</script>
+</body>
+</html>
